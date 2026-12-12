@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>docsie, of the data-contract-hub</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="kicker">data-contract-hub</p>
+        <h1>docsie</h1>
+        <p class="lead">The gnome who makes your data contract dreams come true.</p>
+        <p class="quiet">A catalog to see data contracts in, an editor for their rules, a service that serves them,
+          and a command line. Open source, by the Open Data Contract Standard.</p>
+        <p class="wants">
+          <a class="want asleep" aria-disabled="true" title="The live demo is not up yet">See me, see me</a>
+          <a class="want" href="https://github.com/Mathmagicians/data-contract-hub#the-command-line">Get me, get me</a>
+        </p>
+        <p class="quiet">See me: the live demo, which is not up yet, so the button sleeps. Get me: the command
+          line, built from a checkout.</p>
+      </div>
+      <div class="terminal">
+        <div class="bar"><i></i><i></i><i></i><span>docsie</span></div>
+<pre><b>$</b> docsie hello
+
+       *        .        *
+          .    /\     .          *
+        *     /  \         .
+             / ** \     *
+      .     /______\              .
+           d(o)-(o)b      *  .  *
+             \ ~~ /      .------------.
+     *       /|{}|\------| contract   |    *
+            /_|__|_\     | 2.0.0 [OK] |
+      .                  '------(@)---'    .
+                                |V|
+
+  Hello, I am Docsie Gnomenclature, the gnome who makes your data contract dreams
+  come true! Bet you do not know how to spell my name backwards. Neither do I, so
+  I shuffle it: DOCS ... ODCS ;)
+
+  That is the Open Data Contract Standard, and I am sooooo ODCS compliant: 100%,
+  every clause, stamped and ribboned! I speak the Open Data Product Standard too,
+  ODPS, and yes, I am sooooo compliant with that one as well.
+
+  I am a command line for who writes a data contract, and I keep yours in order,
+  before anything is registered:
+    - the schema, the contract, and its rules, linted, a line per finding
+    - the examples your rules are proven on, generated, valid test data among them
+    - a message played through a contract, and carried between its major versions
+  all with a unix style command line, no service started and no registry called.
+
+<b>$</b> <span class="cursor"></span></pre>
+      </div>
+    </section>
+
+    <h2>Docsie's journey</h2>
+    <p class="quiet">The problem the hub solves, in six steps.</p>
+    <ol class="journey">
+      <li><b>The world as it is</b> Every system speaks of a booking in its own words. The enterprise wants one
+        clean data contract, the same for all who send and all who read.</li>
+      <li><b>The call</b> A contract is its rules: what a message has to say, how it is converted on the way in, how
+        it is carried between major versions. The rules are to be understood, and governed.</li>
+      <li><b>The trial</b> The Data Steward who governs them cannot see the full flow. A rule lives in a schema, in
+        a mapping, in code, in a registry, each in a language of its own. Nobody reads the whole road of a message,
+        so nobody can say what a change to a rule does.</li>
+      <li class="helper"><b>The helper</b> A gnome with a stamp and a ribbon, who keeps the words of a contract in
+        order, by the Open Data Contract Standard.</li>
+      <li><b>The road</b> One catalog to see every contract in. One editor where a rule stands beside the examples
+        it is proven on. One service that serves the contract, to a laptop or to a platform. One command line that
+        lints it and plays a message through it, before anything is registered.</li>
+      <li><b>The return</b> The Data Steward reads a rule, changes it, sees which examples turn, and proposes the
+        change for review. The contract is clean, and the one who governs it understands it.</li>
+    </ol>
+
+    <h2>The decks</h2>
+    <p class="quiet">Press space. She explains.</p>
+    <ul class="decks">
+    <li><a href="meet-docsie/">Meet docsie</a></li>
+    </ul>
+  </main>
+  <footer>
+    <a href="https://github.com/Mathmagicians/data-contract-hub">The source</a>, with the plan. Under the MIT licence.
+  </footer>
+  <script>
+    // a button that points somewhere throws its sparkles, then goes there
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    document.querySelectorAll('a.want[href]').forEach(want => want.addEventListener('click', event => {
+      if (still || event.metaKey || event.ctrlKey) return
+      event.preventDefault()
+      for (let i = 0; i < 24; i++) {
+        const spark = document.createElement('span')
+        const turn = (i / 24) * 2 * Math.PI
+        spark.className = 'spark'
+        spark.textContent = i % 3 ? '✨' : '⭐'
+        spark.style.left = event.clientX + 'px'
+        spark.style.top = event.clientY + 'px'
+        spark.style.setProperty('--x', Math.cos(turn) * (80 + Math.random() * 90) + 'px')
+        spark.style.setProperty('--y', Math.sin(turn) * (80 + Math.random() * 90) + 'px')
+        document.body.append(spark)
+        spark.addEventListener('animationend', () => spark.remove())
+      }
+      setTimeout(() => { location.href = want.href }, 650)
+    }))
+  </script>
+</body>
+</html>
