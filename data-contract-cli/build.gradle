@@ -1,0 +1,36 @@
+// docsie, the command line: its tests, the version it says, and the launcher make install puts on the path.
+// A build of its own, on the conventions of the repository.
+
+plugins {
+    id 'java'
+    id 'application'
+    id 'com.diffplug.spotless' version '8.10.4'
+}
+
+apply from: '../conventions.gradle'
+
+description = 'docsie, the command line for who writes a data contract'
+
+// JUnit Jupiter, at the version Gradle brings for it
+testing {
+    suites {
+        test {
+            useJUnitJupiter()
+        }
+    }
+}
+
+// the tool says its version: the build writes it into build.properties
+def built = version
+tasks.named('processResources') {
+    inputs.property 'version', built
+    filesMatching('**/build.properties') {
+        expand(version: built)
+    }
+}
+
+// the launcher is named after the tool, build/install/docsie/bin/docsie
+application {
+    applicationName = 'docsie'
+    mainClass = 'dk.mathmagicians.datacontracts.cli.DataContract'
+}

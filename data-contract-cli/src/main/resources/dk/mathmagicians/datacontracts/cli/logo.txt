@@ -1,0 +1,28 @@
+
+       *        .        *
+          .    /\     .          *
+        *     /  \         .
+             / ** \     *
+      .     /______\              .
+           d(o)-(o)b      *  .  *
+             \ ~~ /      .------------.
+     *       /|{}|\------| contract   |    *
+            /_|__|_\     | 2.0.0 [OK] |
+      .                  '------(@)---'    .
+                                |V|
+
+  Hello, I am Docsie Gnomenclature, the gnome who makes your data contract dreams
+  come true! Bet you do not know how to spell my name backwards. Neither do I, so
+  I shuffle it: DOCS ... ODCS ;)
+
+  That is the Open Data Contract Standard, and I am sooooo ODCS compliant: 100%,
+  every clause, stamped and ribboned! I speak the Open Data Product Standard too,
+  ODPS, and yes, I am sooooo compliant with that one as well.
+
+  I am a command line for who writes a data contract, and I keep yours in order,
+  before anything is registered:
+    - the schema, the contract, and its rules, linted, a line per finding
+    - the examples your rules are proven on, generated, valid test data among them
+    - a message played through a contract, and carried between its major versions
+  all with a unix style command line, no service started and no registry called.
+

@@ -1,0 +1,28 @@
+name: pages-publish
+
+# the site on GitHub Pages: the decks of slides/ built by archie, and the page that lists them, put on the branch
+# gh-pages, which Pages serves. Nobody checks the branch out. Started by hand: the runner has archie from the day
+# archie has a download
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# one publication at a time, each on top of the one before
+concurrency:
+  group: pages-publish
+  cancel-in-progress: false
+
+jobs:
+  pages-publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: the site onto the branch gh-pages
+        run: make pages-publish
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com

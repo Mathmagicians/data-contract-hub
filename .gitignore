@@ -1,0 +1,22 @@
+# a project's keys, and what a machine sets for make
+.env*
+*.private
+
+.gradle
+build/
+slides/node_modules/
+!gradle/wrapper/gradle-wrapper.jar
+
+### IntelliJ IDEA ###
+.idea
+*.iws
+*.iml
+*.ipr
+out/
+
+### VS Code ###
+.vscode/
+
+.DS_Store
+.claude/settings.local.json
+.cc-writes
