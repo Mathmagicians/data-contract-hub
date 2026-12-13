@@ -61,7 +61,14 @@ enum Command {
             true,
             "A message in another major version, carried there by the migration rules",
             List.of(Flag.CONFIG, Flag.TO),
-            List.of("migrate booking --to 1 -- message.json"));
+            List.of("migrate booking --to 1 -- message.json")),
+    WRAPPER(
+            "wrapper",
+            "",
+            false,
+            "Write docsiew into this folder, to commit: ./docsiew runs docsie without an install",
+            List.of(),
+            List.of("wrapper"));
 
     private static final String HELP_FLAG = "-h, --help";
 
@@ -105,6 +112,11 @@ enum Command {
 
     private List<String> named() {
         return List.of(words.split(" "));
+    }
+
+    /// Whether what was typed holds more than the words of the command: a subject, a file.
+    boolean isFollowedIn(List<String> typed) {
+        return typed.size() > named().size();
     }
 
     private boolean isNamedBy(List<String> typed) {

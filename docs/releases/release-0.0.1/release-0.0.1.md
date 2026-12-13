@@ -63,12 +63,12 @@ Nothing here reads the working tree of `data-contracts-poc` for more than facts,
 |---|---|---|
 | The repository on GitHub is kept as code | `data-contract-hub` | written 2026-12-12: the licence, `.gitignore`, `.gitattributes`, `.editorconfig` |
 | | | written 2026-12-12: `.github/repository.json`, `.github/branch-protection.json`, and the targets `gh-init`, `gh-settings`, `gh-main-protection` |
-| | | written 2026-12-12: the site, `site/index.html` and the deck `slides/meet-docsie.md`, built by archie, `archie.yaml`; the targets `pages-index`, `pages-build`, `pages-publish`, `slides-lock`, `slides-up`, the workflow `pages-publish`, and `gh-pages` with `.github/pages.json`. `pages-build` has run on the machine, and `build/site` holds the page and the deck |
-| | | the repository created, the first commit pushed, `main` protected, the site published and served |
+| | | written 2026-12-12: the site, `site/index.html` and the deck `slides/meet-docsie.md`, built by archie, `archie.yaml`; the targets `pages-index`, `pages-build`, `pages-publish`, the workflow `pages-publish`, and `pages-init` with `.github/pages.json`. `pages-build` has run on the machine, and `build/site` holds the page and the deck |
+| | | done 2026-12-13: the repository created, the first commit pushed, Pages switched on with `make pages-init`, the site published with `make pages-publish` |
 | The hub stands alone | `data-contract-hub` | the maps of this release, agreed rule by rule |
 | | | written 2026-12-12: the README, what the hub is, where to see more, the command line, the build, the plan; its parts by their names follow as they move in |
 | | | the layout of the build: one Gradle build with a project per library and the service, the editor beside it, one `Makefile` with `check`, `up`, `down` |
-| | | the pipeline, `cicd.yaml`, its job `ci` running `make check`, and `ci` required on `main` |
+| | | written 2026-12-13, not yet run: the pipeline, `cicd.yaml`, its job `ci` running `make check`, `make jar`, and `make jar-check`, `ci` required on `main`, and its job `release`, which takes the files `ci` delivered and puts them on the release, building nothing; the targets `jar-check`, `release-files`, `release-files-check`, `next-version`, `git-tag-local`, `git-tag`, `gh-release`, `gh-release-jar` |
 | | | the invented example: what replaces each name of the company in `examples/`, written as a table of the map |
 | | | the licences of the libraries the SDK is built on, read, question 6 |
 | | | the yardstick: the tests of the reader, the SDK, and the artifacts, run in `data-contracts-poc`, their counts kept outside the repository |
@@ -77,6 +77,8 @@ Nothing here reads the working tree of `data-contracts-poc` for more than facts,
 | | | the tests of the three builds green at the yardstick's counts |
 | The hub has a command line, docsie | `data-contract-hub` | the map: each command with what it prints and how it ends |
 | | | done 2026-12-12: `data-contract-cli/`, the help, `hello`, the version, the commands and their flags by name, the three codes a command ends with, each behind its test; `make check`, `make install`, `make run` |
+| | | done 2026-12-13, `make check` and `make jar` run by themathmagician: `docsie wrapper`, the commit in `--version`, and `make jar`, the one jar |
+| | | `docsiew.bat`, as the one of `archie`, when that is there |
 | | | `lint`, `example generate`, `example check`, each behind its test, on the reader and the SDK |
 | | | `make examples-gen`, and `lint` and `example check` in `make check` |
 | | | every ODCS and ODPS document of `examples/` held against the schema its standard publishes, in `make check`: what Docsie says of the standards is proven; agreed 2026-12-12 |
@@ -97,6 +99,7 @@ Nothing here reads the working tree of `data-contracts-poc` for more than facts,
 | | | the fix of the pipelines that come with the parts, decided 2026-12-13: each workflow that moves is read against the three rules of [the map](discovery.md#the-hub-stands-alone), the artifact, CI and CD, every test, and its defects are listed before it lands |
 | | | CI of each part: the unit tests, then the artifact built once and delivered, the image as a candidate named by its commit, the jar and the archive as the artifacts of the run |
 | | | CD of each part: takes the artifact CI delivered, plays the features on it, and publishes the same bytes; it builds nothing, and starts on a green CI only |
+| | | ADR001, the blueprint of a service, decided 2026-12-13; the service gets `/livez`, `/readyz`, and `/info`, the editor all of its routes, each behind its test |
 | | | the five tasks below are what the parts do not keep where they come from |
 | | | on hold 2026-12-13, it may come with the merge commit: the service, its unit tests run in the job that builds its image, before the image is published |
 | | | on hold 2026-12-13, it may come with the merge commit: the editor, its image is built once and pushed as a candidate named by its commit, and its features play on that image from the registry |
@@ -134,10 +137,11 @@ What waits for a decision, a line each, with what is recommended after the arrow
   commit, then M7
 - O13 `data-contract-cli/` and `DataContract` keep their names beside `docsie` → they keep them
 - O14 The deck `slides/meet-docsie.md` is a first draft → themathmagician's to rewrite
-- O15 `Get Docsie` points at the README, `See Docsie` sleeps → the download, the demo, when each is there
+- O15 `Get Docsie` points at the README's "How to get docsie", which holds from the first release; `See Docsie`
+  sleeps → until the demo is there
 - O16 How `archie` comes onto the machine and a runner, the newest → a target `archie-install`; its release on a runner
-- O17 The hub holds a copy of `archie`'s Slidev toolchain → `archie` brings its own, the copy leaves
-- O19 The map's question 22, where the keys of the demo are kept → nowhere: signed keys, and a list of revoked ids
+- O17 The hub holds a copy of `archie`'s Slidev toolchain, and since 2026-12-13 no target writes
+  `slides/package-lock.json` again → `archie` brings its own, the copy leaves
 - O20 The backlog of 17 lines handed over by `data-contracts-poc`, in the plan of 0.0.2: which lines enter 0.0.1
   → none but the command line, which is here already; the rest is ordered after the parts are in
 - O21 The map's question 3, the layout of the configuration → the hub's; the seed moves its `clients/` up one
@@ -146,18 +150,25 @@ What waits for a decision, a line each, with what is recommended after the arrow
   the script takes the reader, the SDK, the service, the editor, and `examples/`, at the merge commit
 - O23 Three pipeline tasks of the service and the editor are written in `data-contracts-poc`, not committed there
   → they land there, come with the merge commit, and the three rows on hold leave this plan
+- O25 The demo has its rule in the map and no task in the work package; a proof on Cloudflare, kept small: one
+  image of the hub as it is, behind a Worker, to see that it starts, answers, and sleeps → after the carve, on
+  the hub's own image; nothing of a part changes for it
+- O28 The deploy to AKS by Argo CD is release 0.0.3, its plan and its map written 2026-12-13, with six
+  questions → a Helm chart under `deploy/`, the images and the chart public in the registry of GitHub; the
+  other four are themathmagician's
+- O32 Every merge to `main` is a release, as `archie` has it: the pull request of M9 releases `docsie` 0.0.1,
+  her help, `hello`, and `wrapper`, while the plan calls the cut release 0.0.1 → release early, so `Get Docsie`
+  works; the version of the tool and the name of a plan go their own ways
+- O29 How a part is held against ADR001: a target `blueprint-check URL=<part>` that asks the running artifact
+  its routes, or a linter of the OpenAPI document with rules of ours → the target first, it needs nothing new;
+  the linter is an external, reviewed when it is wanted
 
 What themathmagician runs or does, a line each:
 
-- M13 the brief at the root leaves the seed commit, O2: the protection of `main` lifted, the file taken out of
-  the index, the seed amended and pushed with force, `make gh-main-protection`; the commit of the seed has a new
-  id
-- M9 a branch and a pull request with what changed since the seed: the stylesheet of the page, the page, the
-  `Makefile`, the plan; `main` takes a pull request only
-- M10 `gh repo view Mathmagicians/data-contract-hub`, then `gh api repos/Mathmagicians/data-contract-hub/pages`:
-  the settings, and Pages, as GitHub holds them
-- M12 `make pages-publish`, again: the site says `See Docsie` and `Get Docsie` on its buttons
-- M11 `make slides-up`: the deck `meet-docsie` is up on 4444, the port of `archie.yaml`, the first real run of
-  the setting
+- M13 `git rm --cached carve-out-data-contract-hub.md`, before the commit of M9: the brief at the root leaves
+  the tree with the pull request, O2, stays on the machine, ignored, and stays in the history of the seed
+- M19 `make gh-main-protection`, after the pull request of M9 has run `ci` once: `main` requires the check `ci`
+- M9 a commit on the branch `data-contract-sdk` and its pull request, with what changed since the seed; `main`
+  takes a pull request only
 - M7 `make carve COMMIT=<commit>`, at the merge commit of `data-contracts-poc`, when its session has named it:
   the parts are in the working tree, and the files that still name the old repository are listed

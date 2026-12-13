@@ -28,6 +28,22 @@ them.
 - A red job is red: no `continue-on-error`, and every job that proves a deliverable is a required check.
 - A workflow that moves in with a part is read against this section before it lands, and its defects are listed.
 
+## Tokens and inputs
+
+- The token that writes is in the job that publishes, and in no other: `permissions` is `contents: read` for the
+  workflow, and the job of CD names what it adds, each with a comment. The job that runs the build and the tests
+  holds no token that writes: a test, a plugin, or a dependency that runs there can publish nothing.
+- An input, an output of a step, and anything a person typed reach a `run:` through `env`, as `"$NAME"`, never as
+  `${{ ... }}` inside the script: the script is then the same text on every run.
+- A version that comes in is held against its form before it is used.
+- CD takes what CI delivered with `gh run download "$GITHUB_RUN_ID"`, which needs `actions: read`, and checks
+  the file against the SHA-256 CI wrote beside it.
+- A job has a `timeout-minutes`.
+- After a publish, the published thing is asked what it is, and the answer is held against the version of the
+  run: `theslope` does it with a smoke test on the deployed address.
+- What a pull request will meet in the pipeline runs on the machine first, in the pipeline's order, and stops at
+  the first red: here that is `make check`, `make jar`, `make jar-check`.
+
 ## Summaries and artifacts
 
 - The step after the make target writes the summary: a table with `printf`, a text file in a fenced block.

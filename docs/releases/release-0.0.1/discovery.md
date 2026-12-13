@@ -50,9 +50,9 @@ Decided 2026-12-12: creating the repository is one command, typed once, kept as 
   `See Docsie`, the live demo, asleep until the demo is up, and `Get Docsie`, the command line
 - `make pages-publish`: the branch `gh-pages` holds the site, as `solution-architecture-tools` publishes its own.
   The workflow `pages-publish` runs it, started by hand, from the day archie has a download a runner takes
-- `make gh-pages`: GitHub Pages serves the branch, `.github/pages.json`
+- `make pages-init`: GitHub Pages serves the branch, `.github/pages.json`
 - The decks play on Slidev 53.0.0 in the Playwright image, the versions `solution-architecture-tools` and
-  `data-contracts-poc` play theirs on; `slides/package-lock.json` is written by `make slides-lock`
+  `data-contracts-poc` play theirs on; `make meet-docsie` plays the deck, with `archie slidev up`
 
 **Questions**
 
@@ -179,7 +179,22 @@ Decided 2026-12-12: the images are published on GitHub, as `data-contracts-poc` 
 - The example compose of the hub names the two images at a version, and `docker compose up` on it, with no
   checkout of the hub, serves the examples and shows them in the editor
 - The same compose with `CONFIG_DIR` set to a folder of one's own: the service serves that folder's contracts
-- The command line is a download from the releases on GitHub, [its map](#the-hub-has-a-command-line-docsie)
+- The command line is one jar on the releases on GitHub, [its map](#the-hub-has-a-command-line-docsie). A Data
+  Steward and a tester take it by the wrapper, `docsiew`, that `docsie wrapper` writes into a repository, pinned
+  by its version and the SHA-256 of the jar, as `archie` does it; decided 2026-12-13
+- `docsiew.bat`, for Windows without the shell git brings, follows the one of `archie` when that is there. An
+  executable that needs no Java, a native image, is not tried before the wrapper is released
+
+### Rule: A part that answers over HTTP follows the blueprint of a service
+
+Decided 2026-12-13, themathmagician: every service has a health endpoint, an info that shows the tag of the
+release and the commit, and its OpenAPI document served in one way. The blueprint is
+[ADR001](../../adr/adr001-service-blueprint.md), decided 2026-12-13.
+
+- The service, the editor, and the gateway of the demo each answer `/livez`, `/readyz`, `/info`, and
+  `/openapi.yaml`, as the blueprint says them
+- A part that moves in without one of the three gets it as it lands: the service has its OpenAPI document and
+  neither health nor info, the editor has none of the three
 
 ### Rule: The pipeline tests the artifact it publishes
 
@@ -516,23 +531,45 @@ on, and to hold my message against, with no login, no editor, and nothing else r
   that asks
 - The service, the SDK, and the command line are built and tested with no way to sign in on their classpath
 
-### Rule: The demo opens with a magic link, one per person, and what it costs has a ceiling
+### Rule: The demo bends nothing
 
-Decided 2026-12-12: the demo is not open to anyone. A person gets a magic link, and a bot has none, so that
-nothing runs up the account. The demo lives at `data-contract-hub.mathmagicians.dk`.
+Decided 2026-12-13, themathmagician: the goal is the hub installed on a company's cluster by a deploy of
+Argo CD, [release 0.0.3](../release-0.0.3/discovery.md). The demo on Cloudflare proves that the parts run, and
+takes little time.
 
-- `make demo-key EMAIL=<email> ROLE=viewer DAYS=30`: prints a link to the demo that holds a key. The key is
-  signed, and says the role, the day it ends, and an id; the email is not in it, and no email is in the repository
-- A request with a key that is signed, not ended, and not revoked: the demo opens, in the role of the key, and
-  the key stays in a cookie
-- A request without one, or with one that is ended or revoked: a page that says how to ask for a link, and the
-  instance is not woken
-- A key is revoked by its id, on a list that what stands in front of the hub reads
+- The demo takes a part as a cluster takes it: its image, its environment, and the blueprint of a service
+- Nothing of the demo is in a part: no check of the gateway, no path of the gateway, no setting of Cloudflare.
+  A part that would have to change for the demo is a finding, and the demo waits
+
+
+Decided 2026-12-12: the demo is not open to anyone, so that nothing runs up the account. Decided 2026-12-13: a
+person signs in with GitHub, in place of the magic link of the day before. The demo lives at
+`data-contract-hub.mathmagicians.dk`.
+
+- Who is invited is an outside collaborator of this repository, with the role read: no seat, and no membership
+  of the organization. Inviting and removing a person is done on GitHub, and nowhere else
+- A gateway stands in front of the hub, with a path per part: `/hub/`, `/editor/`, `/catalog/`
+- A person signs in with GitHub and is asked for no scope. The gateway asks GitHub whether the login is a
+  collaborator, with a token of its own, and keeps the answer in a signed cookie that ends
+- A request without a cookie, or of a login that is no collaborator: the page that says how to ask for an
+  invitation, behind a Turnstile check, and no instance is woken
+- The token of the gateway, the secret of its GitHub application, and the secret of Turnstile are secrets of the
+  gateway. None is a line of this repository
 - The check is of what stands in front of the hub where it is public, never of the service or the editor: the
-  contract container on a machine of one's own asks for no key
-- The public demo runs one instance at most, and sleeps when nobody asks: the most a month costs is that one
-  instance awake for all of it
-- Requests of one key above a number in a window are refused with 429 before they reach the instance
+  contract container on a machine of one's own asks for no login
+- The public demo runs one instance of a part at most, and sleeps when nobody asks: the most a month costs is
+  those instances awake for all of it
+- Requests of one login above a number in a window are refused with 429 before they reach the instance
+- The setup of the gateway follows what `theslope` does with `wrangler`, read 2026-12-13:
+  - `wrangler` is a pinned dependency of the gateway's `package.json`, called as `npx wrangler` by make targets
+    only: `demo-deploy`, `demo-logs`
+  - one configuration file, with the compatibility date pinned, the logs and the traces switched on, and the
+    host as a route of the zone; what is not secret is a variable of that file
+  - a secret is never in the file: it is set on Cloudflare with `wrangler secret put`, and in the pipeline it
+    is a secret of a GitHub environment, with `CLOUDFLARE_API_TOKEN` the one token the deploy uses
+  - the job that deploys needs the jobs that test, has read permission only, and writes the version, the
+    commit, and the address it deployed to into its summary and an artifact
+  - the version and the commit are given to the deploy, and the gateway says them on `/info`
 - A request that is no read and no play, or whose body is above a few kilobytes, is refused before it reaches
   the instance
 
@@ -548,10 +585,8 @@ nothing runs up the account. The demo lives at `data-contract-hub.mathmagicians.
 21. To test against: a client holds a message against the contract over HTTP. The route for it is the play of an
     example today. A route of its own, a message in, a verdict out, as `docsie validate` gives it, in
     this release?
-22. Where the keys of the demo are kept. Nowhere: a key is checked by its signature alone, the secret it is
-    signed with is the one thing stored, and the list of revoked ids is a setting. Or in a database of what
-    stands in front of the hub, a row per key, which shows who came and when, holds the email of a person, and
-    is written by a command themathmagician runs?
+22. Answered 2026-12-13: the demo keeps no keys. Who may enter is who GitHub holds as an outside collaborator of
+    this repository.
 
 ## A deck explains the anatomy of a data contract, and what the hub provides
 

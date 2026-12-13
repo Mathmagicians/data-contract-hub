@@ -90,3 +90,9 @@ layout: center
 make install
 docsie hello
 ```
+
+<div class="mt-10 text-sm opacity-70">
+
+✨ Psst, a builder? Want to build me? [All of me is on GitHub](https://github.com/Mathmagicians/data-contract-hub) ;)
+
+</div>
