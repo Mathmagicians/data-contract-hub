@@ -8,6 +8,26 @@
   empty string, not an error.
 - `gradle/actions/setup-gradle` with `add-job-summary: never`, so the summary carries our own tables only.
 
+## CI and CD
+
+The rules are the map's, `docs/releases/release-0.0.1/discovery.md`: the pipeline tests the artifact it publishes,
+CI delivers the artifact and CD uses it, every test runs in a job that fails its run. This is how a workflow keeps
+them.
+
+- CI tests on the unit level, builds the artifact once, and delivers it: jars and the archive of the command line
+  as a workflow artifact, an image as the candidate `sha-<commit>` in the registry.
+- CD takes what CI delivered and builds none of it again: the features play on the candidate, by its digest, and
+  what passes is published under the version as the same bytes. A step of CD that compiles, packs, or builds an
+  image is a finding.
+- A stage starts on the result of the stage before it: a job with `needs:`, or a workflow of its own with
+  `on: workflow_call`, called from a job with `needs:` and handed the candidate's tag as an input. Never two
+  workflows on the same push where one polls or sleeps until the other has published.
+- A called workflow reports its check as `<calling job> / <job>`; the branch protection names it so.
+- A called workflow takes the run's artifacts with the run's id, and its permissions are at most the calling
+  job's.
+- A red job is red: no `continue-on-error`, and every job that proves a deliverable is a required check.
+- A workflow that moves in with a part is read against this section before it lands, and its defects are listed.
+
 ## Summaries and artifacts
 
 - The step after the make target writes the summary: a table with `printf`, a text file in a fenced block.
@@ -21,6 +41,7 @@
 
 - A required check must be reported on every pull request. A workflow filtered by `paths` leaves the check pending
   forever: the job always runs, and skips its own steps.
+- The live protection can drift from `.github/branch-protection.json`; `make gh-main-protection` applies the file.
 - A check named for a job that no longer exists blocks every merge.
 
 ## Triage

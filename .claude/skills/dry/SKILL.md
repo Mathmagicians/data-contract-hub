@@ -14,11 +14,14 @@ A fact that is someone else's has its home with them: we refer to it by a pinned
 
 | Fact | Its one home | Who refers to it |
 |---|---|---|
-| The names of the tokens and their scopes | `example/.arch-tool.sample` | the tool, the README, the workflows, by name |
-| The account and its tokens | `.arch-tool`, or the environment of a pipeline | the tool reads them for the command it runs; nothing else reads them |
-| The settings of a site and their comments | the template `arch-tool.yaml` the tool brings | `arch-tool init`, `Settings`, the example |
-| The logo and the greeting | `logo.txt` beside the classes | the tool's help, `make help` |
-| The conventions of a page and an issue | the README, How a page is written, and `example/` | the renderers, their tests |
+| A data contract: its schema, its rules, its reference data, its examples | its folder under `examples/data-contracts/<entity>/` | the reader, the SDK, the service, the editor, `docsie`, by reading it |
+| The languages a rule is written in | the one place a language is defined | the service, its routes, the editor |
+| The commands of `docsie` and their flags | `Command` and `Flag` | the help, the dispatch, the tests |
+| The keys of a project | `.env*`, or the environment of a pipeline | `make` carries them into the command that needs them; nothing else reads them |
+| The settings of the repository on GitHub | the files under `.github/` | the `gh-*` targets |
+| The settings of the decks | `archie.yaml` | `archie`, the targets of the site |
+| The logo and the greeting | `logo.txt` beside the classes | the tool's help, `make help`, the page of the site |
+| The words of the domain | the table of the `voice` skill | every file, by using them |
 | The version | the git tag | Gradle, `make version`, the release |
 | How anything runs | the Makefile | humans, every workflow step, the README's commands |
 | What we do and how | README | `CLAUDE.md` and the skills point at it and never restate it |
@@ -28,7 +31,7 @@ A fact that is someone else's has its home with them: we refer to it by a pinned
 
 ## Off limits for agents
 
-- `.arch-tool` and `.env*`: never read, never opened, never sourced. `make` carries the values into the one
+- `.env*`: never read, never opened, never sourced. `make` carries the values into the one
   command that needs them, and that is the whole contact.
 - Git writes: no `add`, `commit`, `push`, `pull`, `checkout`, `rebase`, `tag`, `stash`, `config`, no branch
   changes. Staging is themathmagician's.
@@ -49,7 +52,7 @@ The copy names its source in a comment, and the `testing` skill says where its d
 
 ## DRY shapes the architecture
 
-A rule of a page lives in one class, and a command calls it. Duplication across two commands is a missing class
+What a data contract has to hold lives in one class, and a command calls it. Duplication across two commands is a missing class
 they share.
 
 ## In review

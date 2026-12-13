@@ -5,96 +5,60 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>docsie, of the data-contract-hub</title>
-  <style>
-    body { max-width: 46rem; margin: 3rem auto; padding: 0 1rem; font: 1rem/1.6 system-ui, sans-serif; }
-    .terminal { border-radius: 0.6rem; overflow: hidden; background: #14161b; box-shadow: 0 0.6rem 2rem rgba(0, 0, 0, 0.35); }
-    .bar { display: flex; align-items: center; gap: 0.4rem; padding: 0.5rem 0.8rem; background: #2a2d35; }
-    .bar i { width: 0.7rem; height: 0.7rem; border-radius: 50%; background: #ff5f57; }
-    .bar i:nth-child(2) { background: #febc2e; }
-    .bar i:nth-child(3) { background: #28c840; }
-    .bar span { margin-left: 0.6rem; color: #9aa0ac; font: 0.8rem ui-monospace, monospace; }
-    pre { margin: 0; padding: 1rem 1.2rem; color: #b8f5c2; font: 0.82rem/1.25 ui-monospace, "SF Mono", Menlo, Consolas, monospace; overflow-x: auto; }
-    pre b { color: #f2b84b; }
-    .cursor { display: inline-block; width: 0.55em; height: 1em; vertical-align: text-bottom; background: #b8f5c2; animation: blink 1.1s steps(1) infinite; }
-    @keyframes blink { 50% { opacity: 0; } }
-    .journey li { margin-bottom: 0.6rem; }
-    .want {
-      position: relative; display: inline-block; padding: 0.9rem 1.8rem; border-radius: 2rem;
-      color: white; font-weight: 600; text-decoration: none;
-      background: linear-gradient(110deg, #6d3fc4 0%, #c0398f 40%, #f2b84b 50%, #c0398f 60%, #6d3fc4 100%);
-      background-size: 250% 100%; animation: shimmer 4s linear infinite;
-      box-shadow: 0 0 1.2rem rgba(192, 57, 143, 0.45);
-    }
-    .wants { display: flex; flex-wrap: wrap; gap: 1.6rem; margin: 1.6rem 0.6rem; }
-    .small { font-size: 0.85rem; opacity: 0.75; }
-    .want.asleep { background: #8a8794; animation: none; box-shadow: none; cursor: not-allowed; }
-    .want.asleep::before, .want.asleep::after { content: "\1F4A4"; }
-    .want:not(.asleep):hover { animation-duration: 1.2s; transform: translateY(-1px) scale(1.03); }
-    .want::before, .want::after { content: "\2728"; position: absolute; animation: twinkle 1.8s ease-in-out infinite; }
-    .want::before { top: -0.9rem; left: -0.6rem; }
-    .want::after { bottom: -0.9rem; right: -0.6rem; animation-delay: 0.9s; }
-    .spark { position: fixed; pointer-events: none; animation: fly 0.7s ease-out forwards; }
-    @keyframes shimmer { to { background-position: -250% 0; } }
-    @keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(20deg); } }
-    @keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(180deg) scale(0.3); opacity: 0; } }
-    /* at night the page is dark as the terminal is: the terminal keeps its edge, the links and the buttons their contrast */
-    @media (prefers-color-scheme: dark) {
-      body { background: #0e0f13; color: #e6e7eb; }
-      a { color: #9ecbff; }
-      a:visited { color: #c9b3ff; }
-      .terminal { border: 1px solid #3a3d46; box-shadow: 0 0 2rem rgba(192, 57, 143, 0.18); }
-      .want, .want:visited { color: white; }
-      .want.asleep { background: #4a4852; color: #c9c7d1; }
-    }
-    @media (prefers-color-scheme: light) {
-      .want, .want:visited { color: white; }
-    }
-    @media (prefers-reduced-motion: reduce) { .want, .want::before, .want::after, .cursor { animation: none; } }
-  </style>
+  <link rel="stylesheet" href="site.css">
 </head>
 <body>
-  <h1>docsie</h1>
-  <p>The command line of the data-contract-hub: a catalog to see data contracts in, an editor for their rules, and
-    a service that serves them.</p>
-  <div class="terminal">
-    <div class="bar"><i></i><i></i><i></i><span>docsie</span></div>
+  <main>
+    <section class="hero">
+      <div>
+        <p class="kicker">data-contract-hub</p>
+        <h1>docsie</h1>
+        <p class="lead">The gnome who makes your data contract dreams come true.</p>
+        <p class="quiet">A catalog to see data contracts in, an editor for their rules, a service that serves them,
+          and a command line. Open source, by the Open Data Contract Standard.</p>
+        <p class="wants">
+          <a class="want asleep" aria-disabled="true" title="The live demo is not up yet">See Docsie</a>
+          <a class="want" href="https://github.com/Mathmagicians/data-contract-hub#the-command-line">Get Docsie</a>
+        </p>
+        <p class="quiet">See Docsie: the live demo, which is not up yet, so the button sleeps. Get Docsie: the
+          command line, built from a checkout.</p>
+      </div>
+      <div class="terminal">
+        <div class="bar"><i></i><i></i><i></i><span>docsie</span></div>
 <pre><b>$</b> docsie hello
 @LOGO@
 <b>$</b> <span class="cursor"></span></pre>
-  </div>
-  <h2>I want Docsie</h2>
-  <p class="wants">
-    <a class="want asleep" aria-disabled="true" title="The live demo is not up yet">See me, see me</a>
-    <a class="want" href="https://github.com/Mathmagicians/data-contract-hub#the-command-line">Get me, get me</a>
-  </p>
-  <p class="small">See me: the live demo, which is not up yet, so the button sleeps. Get me: the command line, built
-    from a checkout.</p>
-  <h2>Docsie's journey</h2>
-  <ol class="journey">
-    <li><b>The world as it is.</b> Every system speaks of a booking in its own words. The enterprise wants one
-      clean data contract, the same for all who send and all who read.</li>
-    <li><b>The call.</b> A contract is its rules: what a message has to say, how it is converted on the way in, how
-      it is carried between major versions. The rules are to be understood, and governed.</li>
-    <li><b>The trial.</b> The Data Steward who governs them cannot see the full flow. A rule lives in a schema, in a
-      mapping, in code, in a registry, each in a language of its own. Nobody reads the whole road of a message, so
-      nobody can say what a change to a rule does.</li>
-    <li><b>The helper.</b> A gnome with a stamp and a ribbon, who keeps the words of a contract in order, by the
-      Open Data Contract Standard.</li>
-    <li><b>The road.</b> One catalog to see every contract in. One editor where a rule stands beside the examples
-      it is proven on, the valid one and the one it refuses. One service that serves the contract, to a laptop or
-      to a platform. One command line that lints it and plays a message through it, before anything is
-      registered.</li>
-    <li><b>The return.</b> The Data Steward reads a rule, changes it, sees which examples turn, and proposes the
-      change for review. The contract is clean, and the one who governs it understands it.</li>
-  </ol>
-  <h2>The decks</h2>
-  <ul>
+      </div>
+    </section>
+
+    <h2>Docsie's journey</h2>
+    <p class="quiet">The problem the hub solves, in six steps.</p>
+    <ol class="journey">
+      <li><b>The world as it is</b> Every system speaks of a booking in its own words. The enterprise wants one
+        clean data contract, the same for all who send and all who read.</li>
+      <li><b>The call</b> A contract is its rules: what a message has to say, how it is converted on the way in, how
+        it is carried between major versions. The rules are to be understood, and governed.</li>
+      <li><b>The trial</b> The Data Steward who governs them cannot see the full flow. A rule lives in a schema, in
+        a mapping, in code, in a registry, each in a language of its own. Nobody reads the whole road of a message,
+        so nobody can say what a change to a rule does.</li>
+      <li class="helper"><b>The helper</b> A gnome with a stamp and a ribbon, who keeps the words of a contract in
+        order, by the Open Data Contract Standard.</li>
+      <li><b>The road</b> One catalog to see every contract in. One editor where a rule stands beside the examples
+        it is proven on. One service that serves the contract, to a laptop or to a platform. One command line that
+        lints it and plays a message through it, before anything is registered.</li>
+      <li><b>The return</b> The Data Steward reads a rule, changes it, sees which examples turn, and proposes the
+        change for review. The contract is clean, and the one who governs it understands it.</li>
+    </ol>
+
+    <h2>The decks</h2>
+    <p class="quiet">Press space. She explains.</p>
+    <ul class="decks">
 @DECKS@
-  </ul>
-  <h2>Where to go</h2>
-  <ul>
-    <li><a href="https://github.com/Mathmagicians/data-contract-hub">The source</a>, with the plan</li>
-  </ul>
+    </ul>
+  </main>
+  <footer>
+    <a href="https://github.com/Mathmagicians/data-contract-hub">The source</a>, with the plan. Under the MIT licence.
+  </footer>
   <script>
     // a button that points somewhere throws its sparkles, then goes there
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches

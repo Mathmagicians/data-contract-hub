@@ -17,6 +17,8 @@ LOGO := data-contract-cli/src/main/resources/dk/mathmagicians/datacontracts/cli/
 # where make pages-build lays the site, and the path GitHub Pages serves it under: /<repository>/
 SITE ?= build/site
 BASE ?= /$(NAME)/
+# the checkout of data-contracts-poc that make carve takes the parts from
+POC ?= ../data-contracts-poc
 # archie, of solution-architecture-tools, which builds a deck as a static site: the one on the path
 ARCHIE ?= archie
 # where make install puts the command line: PREFIX/lib/docsie, and its launcher linked as PREFIX/bin/docsie
@@ -25,7 +27,7 @@ PREFIX ?= $(HOME)/.local
 GITHUB_REPO = $(eval GITHUB_REPO := $(shell git remote -v 2>/dev/null | awk '/^origin.*\(fetch\)/ { print $$2 }' | sed -E 's|.*github.com[:/]||; s|\.git$$||'))$(GITHUB_REPO)
 
 .DEFAULT_GOAL := help
-.PHONY: help check build test format clean version install run uninstall slides-lock slides-up pages-index pages-build pages-publish gh-init gh-settings gh-main-protection gh-pages
+.PHONY: help check build test format clean version install run uninstall carve slides-lock slides-up pages-index pages-build pages-publish gh-init gh-settings gh-main-protection gh-pages
 
 # sections are the ##@ lines, targets the ## comments
 help:      ## this list, with the logo
@@ -68,6 +70,12 @@ run:       ## install docsie, then run it: ARGS='<command>', the help without
 uninstall:   ## remove what make install put under PREFIX
 	@rm -rf $(PREFIX)/lib/$(CLI) $(PREFIX)/bin/$(CLI)
 
+##@ The carve out
+# What moved is not committed before the names of a company in examples/ are replaced.
+carve:     ## take the reader, the SDK, the artifacts, the catalog, and the examples out of data-contracts-poc at COMMIT=<commit>, under their names here; POC=<folder>, default ../data-contracts-poc; then list the files left for an edit
+	@test -n "$(COMMIT)" || { echo "name the commit to take the parts from: make carve COMMIT=<commit>"; exit 1; }
+	@sh scripts/carve.sh $(POC) $(COMMIT) $(CURDIR)
+
 ##@ The site on GitHub Pages, its decks built by archie: archie and Docker are what the machine needs
 slides-lock:   ## write slides/package-lock.json from slides/package.json, with the npm of the image the decks play in; after a change to package.json
 	@docker run --rm -v $(CURDIR)/slides:/slides -w /slides --entrypoint npm mcr.microsoft.com/playwright:v1.64.1-noble install --package-lock-only --ignore-scripts --no-audit --no-fund
@@ -76,8 +84,8 @@ slides-up:   ## a deck in the browser, live reload and presenter notes: DECK=<de
 	@$(ARCHIE) slidev up $(or $(DECK),meet-docsie)
 
 # site/index.html is the page: @LOGO@ is the line the logo goes in, @DECKS@ the one the decks go in, by their titles
-pages-index:   ## the page of the site, under SITE: site/index.html with the logo and the list of the decks; no Docker
-	@mkdir -p $(SITE) build/pages && touch $(SITE)/.nojekyll
+pages-index:   ## the page of the site, under SITE: the files of site/, its index.html with the logo and the list of the decks; no Docker
+	@mkdir -p $(SITE) build/pages && cp -R site/. $(SITE)/ && touch $(SITE)/.nojekyll
 	@sed 's/&/\&amp;/g; s/</\&lt;/g' $(LOGO) > build/pages/logo
 	@for d in slides/*.md; do n=$$(basename $$d .md); echo "    <li><a href=\"$$n/\">$$(sed -n 's/^title: *//p' $$d | sed -n 1p)</a></li>"; done > build/pages/decks
 	@sed -e '/@LOGO@/r build/pages/logo' -e '/@LOGO@/d' -e '/@DECKS@/r build/pages/decks' -e '/@DECKS@/d' site/index.html > $(SITE)/index.html
@@ -97,6 +105,7 @@ pages-publish: pages-build   ## publish SITE as the content of the branch gh-pag
 	  && if [ -n "$$parent" ] && [ "$$tree" = "$$(git rev-parse "$$parent^{tree}")" ]; then echo "the branch gh-pages holds the site already"; \
 	     else commit=$$(git commit-tree $$tree $${parent:+-p $$parent} -m "site: published from $$(git rev-parse --short HEAD)") \
 	       && git push -q origin $$commit:refs/heads/gh-pages && echo "the branch gh-pages is at $$commit"; fi
+	@echo "the site: $(if $(DOMAIN),https://$(DOMAIN)/,https://$(shell echo $(dir $(GITHUB_REPO)) | tr -d / | tr A-Z a-z).github.io/$(notdir $(GITHUB_REPO))/)"
 
 ##@ Repository, the settings on GitHub
 # The repository on GitHub is created once, by hand, and no target does it:

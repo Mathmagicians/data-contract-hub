@@ -46,9 +46,8 @@ Decided 2026-12-12: creating the repository is one command, typed once, kept as 
   `.github/repository.json`, and the site points to where the demo lives, from the day the demo is up
 - `make pages-build`: `archie slidev build --base /data-contract-hub/` writes every deck of `slides/` as a static
   site into `build/site/<deck>/`, and `make pages-index` the page, `site/index.html` with the logo and the decks
-  by their titles. The page holds Docsie's journey, the problem the hub solves, and two buttons under
-  `I want Docsie`: `See me, see me`, the live demo, asleep until the demo is up, and `Get me, get me`, the
-  command line
+  by their titles. The page holds Docsie's journey, the problem the hub solves, and two buttons:
+  `See Docsie`, the live demo, asleep until the demo is up, and `Get Docsie`, the command line
 - `make pages-publish`: the branch `gh-pages` holds the site, as `solution-architecture-tools` publishes its own.
   The workflow `pages-publish` runs it, started by hand, from the day archie has a download a runner takes
 - `make gh-pages`: GitHub Pages serves the branch, `.github/pages.json`
@@ -182,6 +181,39 @@ Decided 2026-12-12: the images are published on GitHub, as `data-contracts-poc` 
 - The same compose with `CONFIG_DIR` set to a folder of one's own: the service serves that folder's contracts
 - The command line is a download from the releases on GitHub, [its map](#the-hub-has-a-command-line-docsie)
 
+### Rule: The pipeline tests the artifact it publishes
+
+Decided 2026-12-13, themathmagician: what is published is what was tested, never built again.
+
+- An image, a library, and the download of the command line are each built once in a run of the pipeline
+- The tests play on that artifact: the features on the image, by its digest, the tests of a part that takes a
+  library on the jar that was built, the check of the download on the archive
+- What is published is the same bytes: the image by the digest the tests ran on, under the version as a second
+  name, the jar and the archive as the run built them
+- A job that builds from source after the tests, to publish, is a finding
+
+### Rule: CI delivers the artifact, CD uses it
+
+Decided 2026-12-13, themathmagician: the pipelines that come with the parts have defects, and are fixed to this
+as they land.
+
+- CI tests on the unit level, builds the artifact, and delivers it: the image to the registry as a candidate
+  named by its commit, the jar and the archive of the command line as the artifacts of the run
+- CD takes what CI delivered, and builds nothing: the features play on the candidate, and what passes is
+  published, deployed, or released as the same bytes
+- A red CI delivers nothing, and CD starts on a green CI only
+- A step of CD that compiles, packs, or builds an image is a finding
+
+### Rule: Every test runs in a job that fails its run
+
+Decided 2026-12-13, themathmagician: a failing pipeline is never accepted, and the pipeline runs all tests.
+
+- Every test of the hub runs in a job of the pipeline: the lint, the unit tests of each part, the features of
+  the editor, the scenarios of the catalog, and `make check` on `examples/`
+- A job that tests fails its run when a test fails: no job continues on an error
+- Every job that tests is a required check on `main`, `.github/branch-protection.json`
+- A test that runs in no job, or only after the merge, is a finding
+
 ### Rule: The hub serves the configuration of a repository it is pointed at
 
 - The service started with `CONFIG_REPO` and `CONFIG_REF` of another repository: it serves that repository's
@@ -195,7 +227,14 @@ Decided 2026-12-12: the images are published on GitHub, as `data-contracts-poc` 
    company?
 3. The seed is laid out for Maven, `booking/`, `event/`, `clients/`, `service.yaml` at its root, and the reader
    reads `data-contracts/<entity>/` beside `specs/` and `clients/`. Which of the two layouts is the
-   configuration's?
+   configuration's? Read in the code, 2026-12-12, at `5f225da` of `data-contracts-poc`:
+   - an entity is a folder of `data-contracts/` that holds an `entity.yaml`; a folder without one, a `pom.xml`,
+     a `target/`, is not read. The seed's entities are read as they lie, with `data-contracts/` as the folder
+   - `service.yaml` is read beside the folders of the entities, where the seed has it
+   - the clients are read from `clients/` beside `data-contracts/`; the seed has them inside it. This is the one
+     difference, with `specs/`, which the seed does not have
+   - recommended: the layout is the hub's, as `examples/` has it. The seed moves its `clients/` up one folder,
+     and no code of the hub changes. Not checked: whether the Maven build of the seed packs `clients/`
 4. Answered 2026-12-12: the third language of `data-contracts-poc` does not go with the hub. The hub keeps the
    way to add a language, ANTLR and a visitor, as a skeleton with a trimmed example, and supports JSONata and
    CEL.
@@ -477,17 +516,23 @@ on, and to hold my message against, with no login, no editor, and nothing else r
   that asks
 - The service, the SDK, and the command line are built and tested with no way to sign in on their classpath
 
-### Rule: What an anonymous viewer costs has a ceiling, set in front of the hub
+### Rule: The demo opens with a magic link, one per person, and what it costs has a ceiling
 
-Drafted 2026-12-12, from themathmagician's words: a rate limit for the anonymous viewer, so that a bot does not
-run up the account.
+Decided 2026-12-12: the demo is not open to anyone. A person gets a magic link, and a bot has none, so that
+nothing runs up the account. The demo lives at `data-contract-hub.mathmagicians.dk`.
 
-- The limit is of what stands in front of the hub where it is public, never of the service or the editor: the
-  contract container on a machine of one's own has none
+- `make demo-key EMAIL=<email> ROLE=viewer DAYS=30`: prints a link to the demo that holds a key. The key is
+  signed, and says the role, the day it ends, and an id; the email is not in it, and no email is in the repository
+- A request with a key that is signed, not ended, and not revoked: the demo opens, in the role of the key, and
+  the key stays in a cookie
+- A request without one, or with one that is ended or revoked: a page that says how to ask for a link, and the
+  instance is not woken
+- A key is revoked by its id, on a list that what stands in front of the hub reads
+- The check is of what stands in front of the hub where it is public, never of the service or the editor: the
+  contract container on a machine of one's own asks for no key
 - The public demo runs one instance at most, and sleeps when nobody asks: the most a month costs is that one
   instance awake for all of it
-- The instance is woken by a viewer who passed a check that a bot does not pass, never by a first request alone
-- Requests of one address above a number in a window are refused with 429 before they reach the instance
+- Requests of one key above a number in a window are refused with 429 before they reach the instance
 - A request that is no read and no play, or whose body is above a few kilobytes, is refused before it reaches
   the instance
 
@@ -503,6 +548,10 @@ run up the account.
 21. To test against: a client holds a message against the contract over HTTP. The route for it is the play of an
     example today. A route of its own, a message in, a verdict out, as `docsie validate` gives it, in
     this release?
+22. Where the keys of the demo are kept. Nowhere: a key is checked by its signature alone, the secret it is
+    signed with is the one thing stored, and the list of revoked ids is a setting. Or in a database of what
+    stands in front of the hub, a row per key, which shows who came and when, holds the email of a person, and
+    is written by a command themathmagician runs?
 
 ## A deck explains the anatomy of a data contract, and what the hub provides
 

@@ -11,7 +11,7 @@ us in `references/`.
 
 ## Off limits
 
-`.arch-tool` and `.env*` are never read, opened, or sourced by an agent. Git is read-only for an agent: no `add`, `commit`,
+`.env*` is never read, opened, or sourced by an agent. Git is read-only for an agent: no `add`, `commit`,
 `push`, `pull`, `checkout`, `rebase`, `tag`, `stash`, `config`, no branch changes. Staging is themathmagician's; a report
 names what changed, never paths to stage, never what is uncommitted, never a git command, unless asked.
 ## A step
@@ -37,10 +37,10 @@ names what changed, never paths to stage, never what is uncommitted, never a git
 | Makefile | `make <target>`, and `make help` reads right |
 | `build.gradle` | `make check` |
 | a workflow | the push, then `gh run watch` |
-| the e2e features | `make e2e`, on the test site |
+| the site | `make pages-index`, and the page opened by day and by night |
 
-Docs move in the same change: the README line, the `##` comment that feeds `make help`, the names of
-`example/.arch-tool.sample`.
+Docs move in the same change: the README line, the `##` comment that feeds `make help`, the map and the plan of
+the release.
 
 ## CI triage
 
@@ -74,11 +74,13 @@ repository's address.
 - Presentation lives in the workflow: job summaries, artifacts. The Makefile runs things.
 - Gradle owns up-to-date checks; make expresses dependencies between targets.
 - `make` targets, never a raw tool by hand; a missing target is proposed, not worked around.
-- `example/.arch-tool.sample` is the source of the names of the tokens; GitHub holds them as secrets.
+- `.env*` holds the keys of a project on a machine; GitHub holds them as secrets.
 - Docs say what we do, once. Code is the documentation. No version-source remarks, no tool names in the team's
   files.
 - What a tool declared is verified by name, one lookup each, never by listing what else lives there.
-- A race between two workflows on one push is fixed by a rerun, not by coupling them.
+- CI tests on the unit level, builds the artifact once, and delivers it; CD takes it, builds nothing, and starts
+  on the result of that build: a job with `needs:` or a called workflow. No workflow polls or waits for another;
+  `references/github-actions.md`, CI and CD.
 
 ## Open items and themathmagician's tasks
 
@@ -93,14 +95,18 @@ plan, `docs/releases/release-<version>/release-<version>.md`; a reply repeats wh
 - Both lists are plain lines, never a table, in the plan and in a reply, and compact: a line holds what is worth
   themathmagician's attention and nothing else. `O5 The demo open, or a magic link per person → magic links`.
   `M6 make pages-publish: the site is served`. The reasoning behind an entry is in the map, not in the line.
+- An `M` is run in this folder, and is a make target wherever one fits. A script, a file, or a path outside the
+  repository is never a task: what it does moves into the repository first, behind a target.
 - An entry closes on themathmagician's word, or when the command has run and its output is seen. The reply that
   closes it says so once, `O4 closed: ...`, and the plan loses the line in the same change.
 - A reply that opens an entry writes it into the plan first, then lists it.
-- The lists are repeated whole, in the order of their numbers, also when nothing changed. They do not count
-  towards the size of a reply.
+- The plan holds both lists whole. A reply shows the top five of each, the five that most need
+  themathmagician now, most pressing first, under a heading that counts: `Open (5 of 16 open)`,
+  `Yours (5 of 7 open)`. A list of five or fewer is shown whole, `Yours (3 of 3 open)`. The lists close every
+  reply, also when nothing changed, and do not count towards its size.
 
 ## References
 
-- `references/github-actions.md`: secrets and variables, summaries, artifacts, required checks, triage.
+- `references/github-actions.md`: secrets and variables, CI and CD, summaries, artifacts, required checks, triage.
 - `references/cucumber-junit-platform.md`: the runner and the reports.
 - `references/gradle-make.md`: floating versions, the make conventions.

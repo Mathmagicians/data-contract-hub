@@ -23,7 +23,7 @@ points the review of a pull request at this skill and the skills it checks.
 | `dry` | every fact has one home; a copy is found with `grep` across `src/main`, the test fixtures, the tests, and the configuration before it is called new |
 | `testing` | test first; every test has a reason; a behaviour is proven once, at the lowest level |
 | `code-comments` | every comment the change adds or touches, by the skill's check |
-| README, Use and How a page is written | the commands, the signs of the plan, the conventions of a page |
+| README, and the map of the release | the commands as the help prints them, the rules of a feature, the words of the domain |
 
 ## Severity
 

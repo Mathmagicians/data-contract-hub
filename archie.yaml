@@ -4,3 +4,8 @@
 slidev:
   # the Dockerfile of the decks, built and played by archie slidev
   dockerfile: slides/Dockerfile
+  # the port of the first deck that is up; the next deck plays on the next port
+  port: 4444
+
+brief:
+  enabled: true

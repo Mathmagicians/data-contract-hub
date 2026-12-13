@@ -110,7 +110,7 @@ UNIT <passed>/<total> | BDD <passed>/<total> | <pending> pending | <failed> fail
 - The person you pair with is themathmagician, by that name and no other: in a reply, in a message to another
   session, in a plan file, and in this file.
 - A reply is tweet size, about 280 characters, unless themathmagician explicitly asks for more.
-- Every reply closes with the open items, `O<n>`, and themathmagician's tasks, `M<n>`, repeated whole from the
+- Every reply closes with the open items, `O<n>`, and themathmagician's tasks, `M<n>`, the top five of each with their count, from the
   section `Open` of the release's plan, as the `architect-pair` skill says it: a number is given once.
 - themathmagician drives. When they describe intent, restate it as acceptance criteria in one or two sentences, check it
   against the README's roadmap and the release's catalog, then wait for them to write it or ask you for plumbing.

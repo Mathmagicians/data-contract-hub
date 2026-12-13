@@ -75,8 +75,8 @@ groups the features it releases, as many as themathmagician decides. Each phase 
 
 ## Naming and placement
 
-- A feature, a rule, a task, and a brief are named by what they are: "arch-tool atlassian, the push and pull workflow",
-  "The tokens, read from `.arch-tool`". The release version is the one number in a name.
+- A feature, a rule, a task, and a brief are named by what they are: "The hub has a command line, docsie",
+  "The examples, played in `make check`". The release version is the one number in a name.
 - Work goes where themathmagician puts it, in their words: a feature, its release, and its version come from them. A
   split, a new release, or a new feature is theirs to name; a question in a map is the place to raise one.
 
