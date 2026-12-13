@@ -117,6 +117,13 @@ pre b { color: var(--gold); }
 .journey li.helper::before { content: "\2728"; background: linear-gradient(135deg, var(--pink), var(--gold)); }
 
 /* the decks */
+.standards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem; margin: 1.4rem 0 0; padding: 0; }
+.standards a {
+  display: block; height: 100%; padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--card);
+  color: var(--ink); text-decoration: none; transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.standards b { display: block; margin-bottom: 0.25rem; font-family: var(--mono); color: var(--link); }
+.standards a:hover { transform: translateY(-3px); border-color: var(--pink); }
 .decks { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem; margin: 1.4rem 0 0; padding: 0; }
 .decks a {
   display: block; padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--card);
