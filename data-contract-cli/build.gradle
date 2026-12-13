@@ -1,4 +1,5 @@
-// docsie, the command line: its tests, the version it says, and the launcher make install puts on the path.
+// docsie, the command line: its tests, the version it says, the launcher make install puts on the path, and the
+// one jar of a release.
 // A build of its own, on the conventions of the repository.
 
 plugins {
@@ -20,17 +21,39 @@ testing {
     }
 }
 
-// the tool says its version: the build writes it into build.properties
-def built = version
+// the tool says its version and its commit: the build writes them into build.properties
+def built = [version: version, commit: commit]
 tasks.named('processResources') {
-    inputs.property 'version', built
+    inputs.properties built
     filesMatching('**/build.properties') {
-        expand(version: built)
+        expand(built)
     }
 }
 
+// the name of the tool, and the class that starts it
+def tool = 'docsie'
+def starts = 'dk.mathmagicians.datacontracts.cli.DataContract'
+
 // the launcher is named after the tool, build/install/docsie/bin/docsie
 application {
-    applicationName = 'docsie'
-    mainClass = 'dk.mathmagicians.datacontracts.cli.DataContract'
+    applicationName = tool
+    mainClass = starts
+}
+
+// The jar docsiew downloads: the tool and what it stands on in one file, run with java -jar on the Java 25 of a
+// machine, the same file on every operating system. Its Main-Class is what docsie wrapper knows it by.
+tasks.register('runnableJar', Jar) {
+    description = 'The tool and its dependencies as one jar that java -jar runs.'
+    group = 'distribution'
+    archiveBaseName = tool
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    manifest {
+        attributes 'Main-Class': starts, 'Multi-Release': 'true'
+    }
+    from sourceSets.main.output
+    from { configurations.runtimeClasspath.collect { zipTree(it) } }
+    // a jar of several is no module, and carries no signature of one of them
+    exclude 'module-info.class', 'META-INF/versions/*/module-info.class', 'META-INF/*.SF', 'META-INF/*.DSA',
+            'META-INF/*.RSA'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
 }

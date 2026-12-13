@@ -17,6 +17,9 @@ out/
 ### VS Code ###
 .vscode/
 
+# what the carve out was started from, a working paper of the machine
+carve-out-*.md
+
 .DS_Store
 .claude/settings.local.json
 .cc-writes

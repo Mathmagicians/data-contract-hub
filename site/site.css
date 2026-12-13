@@ -1,0 +1,150 @@
+/* The page of the site. The colours are named once, by day and by night; everything below reads them. */
+:root {
+  color-scheme: light dark;
+  --page: #faf8fc;
+  --card: #ffffff;
+  --ink: #1d1a26;
+  --quiet: #625d70;
+  --line: #e4dfee;
+  --violet: #6d3fc4;
+  --pink: #c0398f;
+  --gold: #f2b84b;
+  --link: #5a2fb0;
+  --screen: #14161b;
+  --screen-bar: #2a2d35;
+  --screen-ink: #b8f5c2;
+  --shadow: 0 0.8rem 2.4rem rgba(60, 30, 110, 0.14);
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --page: #0e0f13;
+    --card: #181a21;
+    --ink: #ecebf2;
+    --quiet: #a5a1b3;
+    --line: #2c2f3a;
+    --link: #c3a6ff;
+    --shadow: 0 0 2.4rem rgba(192, 57, 143, 0.16);
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background:
+    radial-gradient(60rem 30rem at 85% -10%, color-mix(in srgb, var(--pink) 14%, transparent), transparent),
+    radial-gradient(50rem 28rem at 0% 0%, color-mix(in srgb, var(--violet) 14%, transparent), transparent),
+    var(--page);
+  color: var(--ink);
+  font: 1.02rem/1.65 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+main { max-width: 62rem; margin: 0 auto; padding: 3.5rem 1.4rem 2rem; }
+
+a { color: var(--link); }
+
+/* the opening: who she is on the left, her terminal on the right; one column on a narrow screen */
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 2.6rem; align-items: center; }
+
+.kicker { margin: 0; color: var(--pink); font: 600 0.8rem var(--mono); letter-spacing: 0.14em; text-transform: uppercase; }
+
+h1 {
+  margin: 0.3rem 0 0.8rem;
+  font-size: clamp(3rem, 8vw, 4.8rem);
+  line-height: 1;
+  letter-spacing: -0.03em;
+  background: linear-gradient(100deg, var(--violet), var(--pink) 55%, var(--gold));
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.lead { margin: 0 0 0.6rem; font-size: 1.25rem; line-height: 1.45; }
+.quiet { color: var(--quiet); font-size: 0.92rem; }
+
+h2 { margin: 4rem 0 0.4rem; font-size: 1.7rem; letter-spacing: -0.01em; }
+h2 + .quiet { margin-top: 0; }
+
+/* the terminal */
+.terminal { border: 1px solid var(--line); border-radius: 0.8rem; overflow: hidden; background: var(--screen); box-shadow: var(--shadow); }
+.bar { display: flex; align-items: center; gap: 0.45rem; padding: 0.6rem 0.9rem; background: var(--screen-bar); }
+.bar i { width: 0.72rem; height: 0.72rem; border-radius: 50%; background: #ff5f57; }
+.bar i:nth-child(2) { background: #febc2e; }
+.bar i:nth-child(3) { background: #28c840; }
+.bar span { margin-left: 0.6rem; color: #9aa0ac; font: 0.78rem var(--mono); }
+pre { margin: 0; padding: 1rem 1.2rem 1.2rem; color: var(--screen-ink); font: 0.74rem/1.3 var(--mono); overflow-x: auto; }
+pre b { color: var(--gold); }
+.cursor { display: inline-block; width: 0.55em; height: 1em; vertical-align: text-bottom; background: var(--screen-ink); animation: blink 1.1s steps(1) infinite; }
+
+/* the buttons */
+.wink { margin: 1.2rem 0 0 0.5rem; font-family: var(--mono); font-size: 0.92rem; color: var(--quiet); }
+.wink::before { content: "\2728  "; }
+.wink a, .wink a:visited { color: var(--link); font-weight: 650; }
+.wants { display: flex; flex-wrap: wrap; gap: 1.5rem; margin: 2rem 0 0.9rem 0.5rem; }
+.want, .want:visited {
+  position: relative; display: inline-block; padding: 0.85rem 1.7rem; border-radius: 2rem;
+  color: white; font-weight: 650; text-decoration: none;
+  background: linear-gradient(110deg, var(--violet) 0%, var(--pink) 40%, var(--gold) 50%, var(--pink) 60%, var(--violet) 100%);
+  background-size: 250% 100%; animation: shimmer 4s linear infinite;
+  box-shadow: 0 0.3rem 1.3rem color-mix(in srgb, var(--pink) 45%, transparent);
+  transition: transform 0.15s ease;
+}
+.want:not(.asleep):hover { animation-duration: 1.2s; transform: translateY(-2px) scale(1.04); }
+.want::before, .want::after { content: "\2728"; position: absolute; animation: twinkle 1.8s ease-in-out infinite; }
+.want::before { top: -0.9rem; left: -0.6rem; }
+.want::after { bottom: -0.9rem; right: -0.6rem; animation-delay: 0.9s; }
+.want.asleep { background: color-mix(in srgb, var(--quiet) 70%, var(--page)); animation: none; box-shadow: none; cursor: not-allowed; }
+.want.asleep::before, .want.asleep::after { content: "\1F4A4"; }
+.spark { position: fixed; pointer-events: none; animation: fly 0.7s ease-out forwards; }
+
+/* the journey: six steps, each a card with its number */
+.journey { list-style: none; counter-reset: step; display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1.1rem; margin: 1.6rem 0 0; padding: 0; }
+.journey li {
+  counter-increment: step; position: relative; padding: 1.3rem 1.3rem 1.2rem; border: 1px solid var(--line);
+  border-radius: 0.9rem; background: var(--card); font-size: 0.95rem; line-height: 1.55;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.journey li:hover { transform: translateY(-3px); box-shadow: var(--shadow); }
+.journey li::before {
+  content: counter(step); display: grid; place-items: center; width: 2rem; height: 2rem; margin-bottom: 0.7rem;
+  border-radius: 50%; color: white; font: 700 0.9rem var(--mono);
+  background: linear-gradient(135deg, var(--violet), var(--pink));
+}
+.journey b { display: block; margin-bottom: 0.25rem; font-size: 1.08rem; }
+.journey li.helper { border-color: var(--pink); }
+.journey li.helper::before { content: "\2728"; background: linear-gradient(135deg, var(--pink), var(--gold)); }
+
+/* the decks */
+.standards { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem; margin: 1.4rem 0 0; padding: 0; }
+.standards a {
+  display: block; height: 100%; padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--card);
+  color: var(--ink); text-decoration: none; transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.standards b { display: block; margin-bottom: 0.25rem; font-family: var(--mono); color: var(--link); }
+.standards a:hover { transform: translateY(-3px); border-color: var(--pink); }
+.decks { list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1.1rem; margin: 1.4rem 0 0; padding: 0; }
+.decks a {
+  display: block; padding: 1.2rem 1.3rem; border: 1px solid var(--line); border-radius: 0.9rem; background: var(--card);
+  color: var(--ink); font-weight: 600; text-decoration: none; transition: transform 0.15s ease, border-color 0.15s ease;
+}
+.decks a::before { content: "\25B6"; margin-right: 0.7rem; color: var(--pink); font-size: 0.8em; }
+.decks a:hover { transform: translateY(-3px); border-color: var(--pink); }
+
+footer { max-width: 62rem; margin: 4rem auto 0; padding: 1.6rem 1.4rem 3rem; border-top: 1px solid var(--line); color: var(--quiet); font-size: 0.9rem; }
+
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes shimmer { to { background-position: -250% 0; } }
+@keyframes twinkle { 0%, 100% { opacity: 0.2; transform: scale(0.7) rotate(0deg); } 50% { opacity: 1; transform: scale(1.2) rotate(20deg); } }
+@keyframes fly { to { transform: translate(var(--x), var(--y)) rotate(180deg) scale(0.3); opacity: 0; } }
+
+@media (max-width: 52rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  main { padding-top: 2.2rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .want, .want::before, .want::after, .cursor { animation: none; }
+  .journey li, .decks a, .want { transition: none; }
+}

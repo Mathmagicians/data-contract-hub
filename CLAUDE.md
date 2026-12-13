@@ -92,6 +92,24 @@ These apply to everything you write into the repository, this file included.
 - A comment in the code follows the `code-comments` skill: what the code does and the fact it cannot say, no
   process, no people, no fluff.
 
+## Architecture decisions
+
+The decisions are the files under `docs/adr`, `adr<number>-<name>.md`, and they are respected.
+
+- A decision holds no plan: no release, no task, no company, no deploy target of one installation. Its context
+  is the architecture, the hub as a tool for a modern cloud architecture, and it links to no file under
+  `docs/releases`. The plan links to a decision, never the other way.
+- Before code or plumbing is written or proposed, the decisions it touches are read. What is built follows
+  them: a route, a setting, a build, a workflow, a chart.
+- Every code decision is reviewed against them. A review names the decision a change breaks, by its number, as
+  a finding.
+- A decision is changed by themathmagician, in its file, or by a new decision that replaces it. It is never
+  bent in the code, and an error is no reason to leave one.
+- A choice of architecture that no decision covers is brought to themathmagician as a draft of a decision,
+  before the code that needs it.
+- A decision with the status Draft binds once themathmagician approves it. Until then it is the proposal that
+  is followed, and what would settle on it waits or is said.
+
 ## Review protocol
 
 The `review-standard` skill holds the review, the built-in `/code-review` included: its steps, its checks against
@@ -110,7 +128,7 @@ UNIT <passed>/<total> | BDD <passed>/<total> | <pending> pending | <failed> fail
 - The person you pair with is themathmagician, by that name and no other: in a reply, in a message to another
   session, in a plan file, and in this file.
 - A reply is tweet size, about 280 characters, unless themathmagician explicitly asks for more.
-- Every reply closes with the open items, `O<n>`, and themathmagician's tasks, `M<n>`, repeated whole from the
+- Every reply closes with the open items, `O<n>`, and themathmagician's tasks, `M<n>`, the top five of each with their count, from the
   section `Open` of the release's plan, as the `architect-pair` skill says it: a number is given once.
 - themathmagician drives. When they describe intent, restate it as acceptance criteria in one or two sentences, check it
   against the README's roadmap and the release's catalog, then wait for them to write it or ask you for plumbing.

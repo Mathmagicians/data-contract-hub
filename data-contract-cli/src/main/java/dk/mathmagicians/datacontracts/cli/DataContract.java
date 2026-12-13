@@ -5,6 +5,7 @@ import java.io.InputStream;
 import java.io.PrintStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Path;
 import java.util.List;
 import java.util.Properties;
 
@@ -34,7 +35,7 @@ public final class DataContract {
 
             FLAGS
               -h, --help      Show help for a command
-                  --version   Show the version of the tool
+                  --version   Show the version of the tool, and the commit it is built from
 
             EXAMPLES
               $ docsie lint
@@ -51,18 +52,21 @@ public final class DataContract {
     private final PrintStream out;
     private final PrintStream err;
     private final boolean onATerminal;
+    private final Path folder;
 
     /// `onATerminal` says a person reads the output: the help opens with the logo. Piped, it holds
-    /// what the tool is for as text only.
-    DataContract(PrintStream out, PrintStream err, boolean onATerminal) {
+    /// what the tool is for as text only. `folder` is the one the command runs in.
+    DataContract(PrintStream out, PrintStream err, boolean onATerminal, Path folder) {
         this.out = out;
         this.err = err;
         this.onATerminal = onATerminal;
+        this.folder = folder;
     }
 
     public static void main(String[] args) {
         boolean onATerminal = System.console() != null && System.console().isTerminal();
-        System.exit(new DataContract(System.out, System.err, onATerminal).run(args));
+        DataContract tool = new DataContract(System.out, System.err, onATerminal, Path.of(""));
+        System.exit(tool.run(args));
     }
 
     /// Runs one command, the help when none is named, and gives the code the process ends with.
@@ -83,7 +87,7 @@ public final class DataContract {
             words = words.subList(1, words.size());
         }
         if (arguments.version() || words.equals(List.of("version"))) {
-            out.println(NAME + " " + version());
+            out.println(NAME + " " + version() + " " + commit());
             return OK;
         }
         if (words.equals(List.of("hello"))) {
@@ -116,6 +120,15 @@ public final class DataContract {
             out.print(command.help());
             return OK;
         }
+        if (command == Command.WRAPPER) {
+            if (command.isFollowedIn(words)) {
+                throw Refused.unknown(
+                        "%s takes no argument\nusage: %s"
+                                .formatted(command.words, command.usage()));
+            }
+            Wrapper.write(folder, out);
+            return OK;
+        }
         throw Refused.notYet(command);
     }
 
@@ -135,7 +148,7 @@ public final class DataContract {
         }
         help.append(listed("hello", "The gnome of the tool says who she is"));
         help.append(listed("help", "Help about a command"));
-        help.append(listed("version", "The version of the tool"));
+        help.append(listed("version", "The version of the tool, and the commit it is built from"));
         return help.append(FLAGS_AND_MORE).toString();
     }
 
@@ -152,19 +165,29 @@ public final class DataContract {
         }
     }
 
-    /// The version of the build, which Gradle writes into `build.properties`.
+    /// The version of the build.
     static String version() {
+        return built("version");
+    }
+
+    /// The full id of the commit the build is made from, `unknown` for a build outside a checkout.
+    static String commit() {
+        return built("commit");
+    }
+
+    /// What the build says of itself, which Gradle writes into `build.properties`.
+    private static String built(String key) {
         Properties build = new Properties();
         try (InputStream properties = resource("build.properties")) {
             build.load(properties);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        return build.getProperty("version");
+        return build.getProperty(key);
     }
 
     /// A file the tool brings, beside its classes.
-    private static InputStream resource(String name) {
+    static InputStream resource(String name) {
         InputStream resource = DataContract.class.getResourceAsStream(name);
         if (resource == null) {
             throw new IllegalStateException(name + " is not in the tool");

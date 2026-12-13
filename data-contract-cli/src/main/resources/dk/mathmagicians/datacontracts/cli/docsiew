@@ -1,0 +1,43 @@
+#!/bin/sh
+# docsiew runs docsie at the version docsiew.properties names, beside this file. It downloads the jar of that
+# version once, from the release, into the folder of the user, and checks it against the SHA-256 of the
+# properties on every run; without that SHA-256 it runs nothing. A machine needs Java 25, curl, and nothing
+# installed of docsie. docsie wrapper writes both files.
+set -eu
+
+here=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+properties=$here/docsiew.properties
+
+# value <key>: what the properties give the key; a file written on Windows ends its lines with a carriage return
+value() { sed -n "s/^$1=//p" "$properties" | tr -d '\r' | head -n 1; }
+
+[ -f "$properties" ] || { echo "docsiew: $properties is missing: docsie wrapper writes it" >&2; exit 1; }
+version=$(value version)
+sha256=$(value sha256)
+[ -n "$version" ] || { echo "docsiew: $properties names no version" >&2; exit 1; }
+
+home=${DOCSIEW_HOME:-$HOME/.cache/docsiew}
+jar=$home/docsie-$version.jar
+
+if [ ! -f "$jar" ]; then
+  url=https://github.com/Mathmagicians/data-contract-hub/releases/download/v$version/docsie-$version.jar
+  mkdir -p "$home"
+  curl -fsSL -o "$jar.part" "$url" || { rm -f "$jar.part"; echo "docsiew: no download of $url" >&2; exit 1; }
+  mv "$jar.part" "$jar"
+fi
+
+# the jar is checked on every run, and a jar that is not the one of the properties is never run
+got=$( (sha256sum "$jar" 2> /dev/null || shasum -a 256 "$jar") | cut -d' ' -f1)
+if [ -z "$sha256" ]; then
+  rm -f "$jar"
+  echo "docsiew: $properties names no SHA-256, and docsie $version is not run without: its jar has sha256=$got" >&2
+  exit 1
+elif [ "$got" != "$sha256" ]; then
+  rm -f "$jar"
+  echo "docsiew: the jar of docsie $version has the SHA-256 $got, and $properties says $sha256" >&2
+  exit 1
+fi
+
+java=java
+if [ -n "${JAVA_HOME:-}" ]; then java=$JAVA_HOME/bin/java; fi
+exec "$java" -jar "$jar" "$@"

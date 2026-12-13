@@ -46,14 +46,13 @@ Decided 2026-12-12: creating the repository is one command, typed once, kept as 
   `.github/repository.json`, and the site points to where the demo lives, from the day the demo is up
 - `make pages-build`: `archie slidev build --base /data-contract-hub/` writes every deck of `slides/` as a static
   site into `build/site/<deck>/`, and `make pages-index` the page, `site/index.html` with the logo and the decks
-  by their titles. The page holds Docsie's journey, the problem the hub solves, and two buttons under
-  `I want Docsie`: `See me, see me`, the live demo, asleep until the demo is up, and `Get me, get me`, the
-  command line
+  by their titles. The page holds Docsie's journey, the problem the hub solves, and two buttons:
+  `See Docsie`, the live demo, asleep until the demo is up, and `Get Docsie`, the command line
 - `make pages-publish`: the branch `gh-pages` holds the site, as `solution-architecture-tools` publishes its own.
   The workflow `pages-publish` runs it, started by hand, from the day archie has a download a runner takes
-- `make gh-pages`: GitHub Pages serves the branch, `.github/pages.json`
+- `make pages-init`: GitHub Pages serves the branch, `.github/pages.json`
 - The decks play on Slidev 53.0.0 in the Playwright image, the versions `solution-architecture-tools` and
-  `data-contracts-poc` play theirs on; `slides/package-lock.json` is written by `make slides-lock`
+  `data-contracts-poc` play theirs on; `make meet-docsie` plays the deck, with `archie slidev up`
 
 **Questions**
 
@@ -180,7 +179,37 @@ Decided 2026-12-12: the images are published on GitHub, as `data-contracts-poc` 
 - The example compose of the hub names the two images at a version, and `docker compose up` on it, with no
   checkout of the hub, serves the examples and shows them in the editor
 - The same compose with `CONFIG_DIR` set to a folder of one's own: the service serves that folder's contracts
-- The command line is a download from the releases on GitHub, [its map](#the-hub-has-a-command-line-docsie)
+- The command line is one jar on the releases on GitHub, [its map](#the-hub-has-a-command-line-docsie). A Data
+  Steward and a tester take it by the wrapper, `docsiew`, that `docsie wrapper` writes into a repository, pinned
+  by its version and the SHA-256 of the jar, as `archie` does it; decided 2026-12-13
+- `docsiew.bat`, for Windows without the shell git brings, follows the one of `archie` when that is there. An
+  executable that needs no Java, a native image, is not tried before the wrapper is released
+
+### Rule: A part that answers over HTTP follows the blueprint of a service
+
+Decided 2026-12-13, themathmagician: every service has a health endpoint, an info that shows the tag of the
+release and the commit, and its OpenAPI document served in one way. The blueprint is
+[ADR001](../../adr/adr001-service-blueprint.md), decided 2026-12-13.
+
+- The service, the editor, and the gateway of the demo each answer `/livez`, `/readyz`, `/info`, and
+  `/openapi.yaml`, as the blueprint says them
+- A part that moves in without one of the three gets it as it lands: the service has its OpenAPI document and
+  neither health nor info, the editor has none of the three
+
+### Rule: The pipeline of the hub follows ADR002
+
+Decided 2026-12-13, themathmagician: "you should test the build artifact you publish, not rebuilt!", "should
+never accept a failing pipeline", "pipeline should run all tests", "pipelines run on pr period". The decision is
+[ADR002](../../adr/adr002-workflows-send-a-release-candidate-through-stages.md): a workflow builds a release
+candidate once, on a pull request, and sends it through its stages. What it means for this release:
+
+- The pipelines that come with the parts have defects, and are fixed to the decision as they land
+- Every test of the hub runs in a job of the pipeline, on a pull request: the lint, the unit tests of each
+  part, the features of the editor, the scenarios of the catalog, and `make check` on `examples/`
+- The candidates of this release are the jar of the command line, the image of the service, the image of the
+  editor, and the libraries
+- A test that runs in no job, or only after the merge, is a finding, and so is a job that builds from source
+  after the tests, to publish
 
 ### Rule: The hub serves the configuration of a repository it is pointed at
 
@@ -195,7 +224,14 @@ Decided 2026-12-12: the images are published on GitHub, as `data-contracts-poc` 
    company?
 3. The seed is laid out for Maven, `booking/`, `event/`, `clients/`, `service.yaml` at its root, and the reader
    reads `data-contracts/<entity>/` beside `specs/` and `clients/`. Which of the two layouts is the
-   configuration's?
+   configuration's? Read in the code, 2026-12-12, at `5f225da` of `data-contracts-poc`:
+   - an entity is a folder of `data-contracts/` that holds an `entity.yaml`; a folder without one, a `pom.xml`,
+     a `target/`, is not read. The seed's entities are read as they lie, with `data-contracts/` as the folder
+   - `service.yaml` is read beside the folders of the entities, where the seed has it
+   - the clients are read from `clients/` beside `data-contracts/`; the seed has them inside it. This is the one
+     difference, with `specs/`, which the seed does not have
+   - recommended: the layout is the hub's, as `examples/` has it. The seed moves its `clients/` up one folder,
+     and no code of the hub changes. Not checked: whether the Maven build of the seed packs `clients/`
 4. Answered 2026-12-12: the third language of `data-contracts-poc` does not go with the hub. The hub keeps the
    way to add a language, ANTLR and a visitor, as a skeleton with a trimmed example, and supports JSONata and
    CEL.
@@ -477,17 +513,65 @@ on, and to hold my message against, with no login, no editor, and nothing else r
   that asks
 - The service, the SDK, and the command line are built and tested with no way to sign in on their classpath
 
-### Rule: What an anonymous viewer costs has a ceiling, set in front of the hub
+### Rule: The demo bends nothing
 
-Drafted 2026-12-12, from themathmagician's words: a rate limit for the anonymous viewer, so that a bot does not
-run up the account.
+Decided 2026-12-13, themathmagician: the goal is the hub installed on a company's cluster by a deploy of
+Argo CD, [release 0.0.3](../release-0.0.3/discovery.md). The demo on Cloudflare proves that the parts run, and
+takes little time.
 
-- The limit is of what stands in front of the hub where it is public, never of the service or the editor: the
-  contract container on a machine of one's own has none
-- The public demo runs one instance at most, and sleeps when nobody asks: the most a month costs is that one
-  instance awake for all of it
-- The instance is woken by a viewer who passed a check that a bot does not pass, never by a first request alone
-- Requests of one address above a number in a window are refused with 429 before they reach the instance
+- The demo takes a part as a cluster takes it: its image, its environment, and the blueprint of a service
+- Nothing of the demo is in a part: no check of the gateway, no path of the gateway, no setting of Cloudflare.
+  A part that would have to change for the demo is a finding, and the demo waits
+
+### Rule: DEV is the one environment the hub runs, and it is on Cloudflare
+
+Decided 2026-12-13, themathmagician: Cloudflare is DEV, and nothing more. DEV is the environment of
+[ADR002](../../adr/adr002-workflows-send-a-release-candidate-through-stages.md), and the demo is DEV.
+
+- DEV is `data-contract-hub.mathmagicians.dk`: the gateway, a Worker, and a container per part, on the account
+  of Mathmagicians
+- DEV is deployed by the pipeline, the job `cd`, with `wrangler`: a pull request deploys its candidate, the
+  merge the release. No one deploys DEV from a machine but to try the deploy itself
+- After the deploy the pipeline asks `/info` of the gateway and of each part, and holds the commit against the
+  candidate's
+- DEV serves `examples/` and nothing else: no contract of a company, no schema of a company
+- DEV promises nothing: it sleeps, it is replaced by the next pull request, and what a person does there is gone
+  with the next deploy
+- Cloudflare is no place for another environment of the hub. A TEST or a PROD is of who installs the hub, on a
+  platform of their own, [release 0.0.3](../release-0.0.3/discovery.md)
+- The token the deploy uses, `CLOUDFLARE_API_TOKEN`, is a secret of the GitHub environment `DEV`, and of no
+  other job than `cd`
+
+### Rule: The demo opens with a GitHub login, for who is invited, and what it costs has a ceiling
+
+Decided 2026-12-12: the demo is not open to anyone, so that nothing runs up the account. Decided 2026-12-13: a
+person signs in with GitHub, in place of the magic link of the day before. The demo lives at
+`data-contract-hub.mathmagicians.dk`.
+
+- Who is invited is an outside collaborator of this repository, with the role read: no seat, and no membership
+  of the organization. Inviting and removing a person is done on GitHub, and nowhere else
+- A gateway stands in front of the hub, with a path per part: `/hub/`, `/editor/`, `/catalog/`
+- A person signs in with GitHub and is asked for no scope. The gateway asks GitHub whether the login is a
+  collaborator, with a token of its own, and keeps the answer in a signed cookie that ends
+- A request without a cookie, or of a login that is no collaborator: the page that says how to ask for an
+  invitation, behind a Turnstile check, and no instance is woken
+- The token of the gateway, the secret of its GitHub application, and the secret of Turnstile are secrets of the
+  gateway. None is a line of this repository
+- The check is of what stands in front of the hub where it is public, never of the service or the editor: the
+  contract container on a machine of one's own asks for no login
+- The public demo runs one instance of a part at most, and sleeps when nobody asks: the most a month costs is
+  those instances awake for all of it
+- Requests of one login above a number in a window are refused with 429 before they reach the instance
+- The setup of the gateway follows what `theslope` does with `wrangler`, read 2026-12-13:
+  - `wrangler` is a pinned dependency of the gateway's `package.json`, called as `npx wrangler` by make targets
+    only: `demo-deploy`, `demo-logs`
+  - one configuration file, with the compatibility date pinned, the logs and the traces switched on, and the
+    host as a route of the zone; what is not secret is a variable of that file
+  - a secret is never in the file: it is set on Cloudflare with `wrangler secret put`, and in the pipeline it
+    is a secret of a GitHub environment, with `CLOUDFLARE_API_TOKEN` the one token the deploy uses
+  - the job that deploys needs the jobs that test, has read permission only, and writes the version, the
+    commit, and the address it deployed to into its summary and an artifact
+  - the version and the commit are given to the deploy, and the gateway says them on `/info`
 - A request that is no read and no play, or whose body is above a few kilobytes, is refused before it reaches
   the instance
 
@@ -503,6 +587,8 @@ run up the account.
 21. To test against: a client holds a message against the contract over HTTP. The route for it is the play of an
     example today. A route of its own, a message in, a verdict out, as `docsie validate` gives it, in
     this release?
+22. Answered 2026-12-13: the demo keeps no keys. Who may enter is who GitHub holds as an outside collaborator of
+    this repository.
 
 ## A deck explains the anatomy of a data contract, and what the hub provides
 

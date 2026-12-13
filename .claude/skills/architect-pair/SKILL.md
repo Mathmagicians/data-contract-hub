@@ -11,7 +11,7 @@ us in `references/`.
 
 ## Off limits
 
-`.arch-tool` and `.env*` are never read, opened, or sourced by an agent. Git is read-only for an agent: no `add`, `commit`,
+`.env*` is never read, opened, or sourced by an agent. Git is read-only for an agent: no `add`, `commit`,
 `push`, `pull`, `checkout`, `rebase`, `tag`, `stash`, `config`, no branch changes. Staging is themathmagician's; a report
 names what changed, never paths to stage, never what is uncommitted, never a git command, unless asked.
 ## A step
@@ -30,6 +30,37 @@ names what changed, never paths to stage, never what is uncommitted, never a git
    holds for a diff they approved and for a table of changes they already saw. Findings outside the step are one
    line each, never silent fixes.
 
+## Working with themathmagician
+
+What a day of pairing taught, 2026-12-13. Each line is a correction themathmagician made.
+
+- Nothing is invented where a sibling has it. Before plumbing is written, a workflow, a release, a wrapper, a
+  layout of folders, the same thing is read in `data-contracts-poc`, `solution-architecture-tools`, and
+  `theslope`, and their shape is followed. What differs is said, with its reason.
+- A doubt is no go. "Do we get value from this right now?" is a question: it gets an answer and a
+  recommendation, and the plumbing stays as it is until themathmagician says to change it.
+- A rule of themathmagician's outranks a tidy idea: pipelines run on a pull request, the artifact that is
+  tested is the one that is published, a decision holds no plan. When an idea meets one of them, the rule wins,
+  and the idea is not built.
+- An addition is added. "An extra line for builders" leaves the slide for who uses the tool as it was; what is
+  there is replaced only when the words say replace.
+- Who the thing is for comes first. `docsie` is for a Data Steward and a tester, who want to get her and use
+  her; a way in that starts with a checkout and a build is for who builds the hub, and is said second.
+- Before a file is created, the folder is looked at: themathmagician, or a tool they ran, `archie adr add`, may
+  have made it already, in a format of its own. That file is filled; no second one is written beside it.
+- A file themathmagician changed on disk is the current state. It is read again before it is edited.
+- A decision record and the plan are two things: the record holds the architecture, the plan holds releases,
+  tasks, companies, and targets, and links to the record. `CLAUDE.md`, Architecture decisions.
+- A message says where a thing is. "`./docsiew` runs it" of a file under `build/` reads as a file in the
+  folder: a path that is not the working folder is written out.
+- A task for themathmagician is a command that shows something. Never what to commit, never a list of files,
+  never a script outside the repository.
+- A default of a tool we use stays, unless themathmagician picks another: the folders of `archie`, the port
+  aside. A setting of our own is one more thing to keep.
+- What a peer is asked is said in themathmagician's words, quoted, with what this session read beside them,
+  marked as its own.
+- When something was got wrong, it is said in one line, fixed, and written here or in memory. No defence.
+
 ## Plumbing done
 
 | Changed | Proven by |
@@ -37,10 +68,10 @@ names what changed, never paths to stage, never what is uncommitted, never a git
 | Makefile | `make <target>`, and `make help` reads right |
 | `build.gradle` | `make check` |
 | a workflow | the push, then `gh run watch` |
-| the e2e features | `make e2e`, on the test site |
+| the site | `make pages-index`, and the page opened by day and by night |
 
-Docs move in the same change: the README line, the `##` comment that feeds `make help`, the names of
-`example/.arch-tool.sample`.
+Docs move in the same change: the README line, the `##` comment that feeds `make help`, the map and the plan of
+the release.
 
 ## CI triage
 
@@ -74,11 +105,13 @@ repository's address.
 - Presentation lives in the workflow: job summaries, artifacts. The Makefile runs things.
 - Gradle owns up-to-date checks; make expresses dependencies between targets.
 - `make` targets, never a raw tool by hand; a missing target is proposed, not worked around.
-- `example/.arch-tool.sample` is the source of the names of the tokens; GitHub holds them as secrets.
+- `.env*` holds the keys of a project on a machine; GitHub holds them as secrets.
 - Docs say what we do, once. Code is the documentation. No version-source remarks, no tool names in the team's
   files.
 - What a tool declared is verified by name, one lookup each, never by listing what else lives there.
-- A race between two workflows on one push is fixed by a rerun, not by coupling them.
+- CI tests on the unit level, builds the artifact once, and delivers it; CD takes it, builds nothing, and starts
+  on the result of that build: a job with `needs:` or a called workflow. No workflow polls or waits for another;
+  `references/github-actions.md`, CI and CD.
 
 ## Open items and themathmagician's tasks
 
@@ -93,14 +126,21 @@ plan, `docs/releases/release-<version>/release-<version>.md`; a reply repeats wh
 - Both lists are plain lines, never a table, in the plan and in a reply, and compact: a line holds what is worth
   themathmagician's attention and nothing else. `O5 The demo open, or a magic link per person → magic links`.
   `M6 make pages-publish: the site is served`. The reasoning behind an entry is in the map, not in the line.
+- An `M` is never "commit this": what to stage, commit, and push is themathmagician's to know, and a list of
+  files to commit is too low a level for a task. An `M` names the command that shows something, and what it
+  shows; where it needs what is uncommitted, it says "after the next push".
+- An `M` is run in this folder, and is a make target wherever one fits. A script, a file, or a path outside the
+  repository is never a task: what it does moves into the repository first, behind a target.
 - An entry closes on themathmagician's word, or when the command has run and its output is seen. The reply that
   closes it says so once, `O4 closed: ...`, and the plan loses the line in the same change.
 - A reply that opens an entry writes it into the plan first, then lists it.
-- The lists are repeated whole, in the order of their numbers, also when nothing changed. They do not count
-  towards the size of a reply.
+- The plan holds both lists whole. A reply shows the top five of each, the five that most need
+  themathmagician now, most pressing first, under a heading that counts: `Open (5 of 16 open)`,
+  `Yours (5 of 7 open)`. A list of five or fewer is shown whole, `Yours (3 of 3 open)`. The lists close every
+  reply, also when nothing changed, and do not count towards its size.
 
 ## References
 
-- `references/github-actions.md`: secrets and variables, summaries, artifacts, required checks, triage.
+- `references/github-actions.md`: secrets and variables, CI and CD, summaries, artifacts, required checks, triage.
 - `references/cucumber-junit-platform.md`: the runner and the reports.
 - `references/gradle-make.md`: floating versions, the make conventions.

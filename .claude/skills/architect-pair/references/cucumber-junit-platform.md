@@ -23,7 +23,7 @@
 
 ## The tool under test
 
-- A feature runs the tool as a person does: the command, in a folder of pages, and reads what it prints and the
-  code it ends with.
-- The e2e features play on the test site. Isolation is a root page and a project of the run, so scenarios share
-  the site and never each other's pages.
+- A feature runs the tool as a person does: the command, in a folder of data contracts, and reads what it prints
+  and the code it ends with.
+- The editor's features play in the browser, on the service and the editor a compose of the hub starts. Isolation
+  is a workspace of the run, so scenarios share the service and never each other's changes.

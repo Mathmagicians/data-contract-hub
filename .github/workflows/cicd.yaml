@@ -1,0 +1,128 @@
+name: cicd
+
+# The pipeline runs on a pull request, and again on the merge to main. ci builds, checks, and delivers the jar.
+# cd takes that jar from the run and builds nothing. Off a pull request the build is the release's, and tag
+# puts the jar cd checked on the release.
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: the version to release, e.g. 0.2.0. Empty is Gradle's next.
+        default: ''
+
+permissions:
+  contents: read
+  actions: read   # a job takes the files the ci job delivered from the run's artifacts
+
+jobs:
+  # the check main requires of a pull request, by this name
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      release: ${{ steps.release.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0   # the version comes from git tags
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - uses: gradle/actions/setup-gradle@v6
+        with:
+          add-job-summary: never   # the job summary carries the tables the steps write, nothing from the action
+      # a release is built once: off a pull request the build of this job is the release's, under the version the
+      # tag job puts on the commit after cd, so the jar that is checked is the one that is released
+      - name: the release version, the workflow_dispatch input, the version of a HEAD that carries a release tag, or Gradle's next
+        id: release
+        if: github.event_name != 'pull_request'
+        env:
+          INPUT_VERSION: ${{ inputs.version }}
+        run: echo "version=${INPUT_VERSION:-$(make -s next-version)}" >> "$GITHUB_OUTPUT"
+      - name: the git tag of the release, on the runner only, so the build says the version it is released as
+        if: github.event_name != 'pull_request'
+        env:
+          RELEASE: ${{ steps.release.outputs.version }}
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: make git-tag-local RELEASE="$RELEASE"
+      - name: compile, formatting check, unit tests
+        run: make check
+      - name: the jar ./docsiew downloads, built once
+        run: make jar
+      - name: that jar says its version and its commit, and ./docsiew runs it
+        run: make jar-check
+      - name: the files of a release as built, the jar and its SHA-256
+        run: make release-files
+      - name: the files with the run, for the jobs that check and release them
+        uses: actions/upload-artifact@v7
+        with:
+          name: release
+          path: build/release
+          overwrite: true   # a job run again delivers them again
+      - name: the version into the job summary
+        run: printf '### Built\n\n| Tool | Version |\n|---|---|\n| `docsie` | `%s` |\n' "$(make -s version)" >> "$GITHUB_STEP_SUMMARY"
+
+  # cd takes what ci delivered: no build. On a pull request it stops at the check; off one, tag follows
+  cd:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: the files the ci job delivered
+        run: make release-files-fetch RUN=${{ github.run_id }}
+      - name: the jar is the one ci built, by its SHA-256, and it runs as a download does, with java -jar
+        run: make release-files-check
+      - name: the delivered jar into the job summary
+        run: printf '### Delivered\n\n| File | SHA-256 |\n|---|---|\n%s\n' "$(cd build/release && awk '{ printf "| `%s` | `%s` |\n", $2, $1 }' *.sha256)" >> "$GITHUB_STEP_SUMMARY"
+
+  # nothing is tagged past a red stage: tag follows cd, and releases the files cd checked
+  tag:
+    needs: [ci, cd]
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # the tag and the release
+      actions: read
+    # one release at a time, each on top of the one before
+    concurrency:
+      group: release
+      cancel-in-progress: false
+    env:
+      GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      RELEASE: ${{ needs.ci.outputs.release }}
+      GIT_AUTHOR_NAME: github-actions[bot]
+      GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+      GIT_COMMITTER_NAME: github-actions[bot]
+      GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 25
+      - name: the files the ci job delivered
+        run: make release-files-fetch RUN=${{ github.run_id }}
+      - name: the git tag of the release, on origin, now that its jar is checked
+        run: make git-tag RELEASE="$RELEASE"
+      - name: the release on GitHub Releases, where the jar is put
+        run: make gh-release RELEASE="$RELEASE"
+      - name: the jar that was checked, on the release, the same file, with its SHA-256
+        run: make gh-release-jar RELEASE="$RELEASE"
+      - name: the release into the job summary
+        run: printf '### Released\n\n| Git tag | Release |\n|---|---|\n| `v%s` | https://github.com/%s/releases/tag/v%s |\n' "$RELEASE" "$GITHUB_REPOSITORY" "$RELEASE" >> "$GITHUB_STEP_SUMMARY"

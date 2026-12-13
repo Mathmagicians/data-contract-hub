@@ -2,5 +2,17 @@
 # tool brings.
 
 slidev:
+  enabled: true
+  # the folder of the decks: a .md file of it is a deck
+  decks: slides
   # the Dockerfile of the decks, built and played by archie slidev
   dockerfile: slides/Dockerfile
+  # the port of the first deck that is up; the next deck plays on the next port
+  port: 4444
+
+brief:
+  enabled: true
+
+# the diagrams of docs/diagrams, drawn by archie diagrams generate into docs/generated/diagrams, to commit
+diagrams:
+  enabled: true

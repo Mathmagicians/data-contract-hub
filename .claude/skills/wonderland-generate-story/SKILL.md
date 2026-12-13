@@ -1,6 +1,6 @@
 ---
 name: wonderland-generate-story
-description: Build a command of arch-tool from its specification. Use when a command has its map in the release's discovery.md and its feature file, and no code yet; a part of the specification that is missing is written first, with themathmagician, as step 0. The run ends when make check is green and the command's help says what it does. The README holds the standards, this skill the order of work and the gates.
+description: Build a command of docsie from its specification. Use when a command has its map in the release's discovery.md and its feature file, and no code yet; a part of the specification that is missing is written first, with themathmagician, as step 0. The run ends when make check is green and the command's help says what it does. The README holds the standards, this skill the order of work and the gates.
 ---
 
 # Generate a command
@@ -12,8 +12,8 @@ feature in domain language. This skill turns the specification into the code the
 
 - The map of the command in `docs/releases/<release>/discovery.md`: the story, each rule with its examples.
 - The feature file of the command, where the release has reached Formulation.
-- `Adr` and `AdrTest` as the worked example, read in full before writing: a command with subcommands, its help,
-  its settings, and its refusals.
+- `DataContract`, `Command`, `Flag`, and `DataContractTest`, read in full before writing: how a command is named,
+  its help, its flags, and its refusals.
 
 ## Step 0, when a part of the specification is missing
 
@@ -27,13 +27,12 @@ themathmagician, one rule at a time, each after their yes. A draft is shown in f
 2. The class of the command, package-private where one package holds it: `HELP`, in the sections of the tool's
    help, USAGE, SUBCOMMANDS, FLAGS, EXAMPLES, and `run`, which gets the folder, the stream it prints to, and its
    words.
-3. The dispatch in `ArchTool`: the command's case, its help on `--help`, its line under COMMANDS.
-4. A setting the command reads: its line in the template `arch-tool.yaml`, under a comment that says what it is
-   and where its value is found.
+3. The dispatch in `DataContract`: the command's entry in `Command`, its help on `--help`, its line under COMMANDS.
+4. A flag the command reads: its entry in `Flag`, with what it takes and what it says.
 5. The next example, red, then green, until the map's examples are tests.
-6. The README's command list and, for a workflow, its table.
+6. The README's command list.
 
-The command follows the tool's conventions: `arch-tool <command> <subcommand> [flags] [--] [<file>...]`, what it
+The command follows the tool's conventions: `docsie <command> <subcommand> [flags] [--] [<file>...]`, what it
 gives on standard output and what it has to say on standard error, 0 when it did what it was asked, 1 with a
 `Refused` when it did not, 2 for a command or a flag it does not know. A command that is named and not built yet
 answers with `Refused.notYet`.
@@ -46,10 +45,10 @@ No new dependency. Nothing of a company. The names are the specification's, neve
 |---|---|
 | `make check` | a compile error, a failing unit test, a format violation |
 | `make run ARGS='<command> --help'` | the help does not say what the command does |
-| `make e2e`, for a command that calls Atlassian | a scenario red on the test site, a step undefined |
+| `docsie lint` and `docsie example check` on `examples/`, once they are built | a contract of the hub that does not hold together, an example that plays other than it says |
 
 A red gate names what to change; change the code, never the specification or the features, and run the gates
-again from the first. `make e2e` calls the test site, which themathmagician runs.
+again from the first.
 
 ## What the run reports
 

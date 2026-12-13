@@ -1,0 +1,31 @@
+%%{init: {"theme": "base", "themeVariables": {"lineColor": "#9a8cc4", "edgeLabelBackground": "#f4f1fc", "textColor": "#2a2140", "fontFamily": "system-ui, sans-serif"}}}%%
+flowchart LR
+  pr([A pull request])
+  merge([The merge to main])
+  ci[ci<br/>unit tests, then one build]
+  rc[(The release candidate<br/>sha-commit, with its checksum)]
+  test[The stages that test<br/>play on the candidate]
+  cd[cd<br/>takes the candidate, builds nothing]
+  dev([DEV<br/>says what it runs on /info])
+  tag[tag<br/>v1.2.3 on the commit]
+  release[(The release v1.2.3<br/>the same bytes, under the version)]
+  theirs([The environments of who installs the hub])
+
+  pr --> ci
+  merge --> ci
+  ci --> rc --> test --> cd
+  cd -->|a pull request: pr-number| dev
+  cd -->|the merge| tag --> release
+  release -->|the version| dev
+  release -.->|a version pinned by a commit of their own| theirs
+
+  %% every text stands on a fill of its own, and the lines are a mid tone: the drawing reads on a light page and on a dark one
+  %% one hue, four steps from light to deep, in the order a change travels
+  classDef event fill:#ebe5fa,stroke:#8f7fc4,color:#2a2140
+  classDef job fill:#c9bbf0,stroke:#8f7fc4,color:#2a2140
+  classDef artifact fill:#9580d8,stroke:#6d59b5,color:#ffffff
+  classDef environment fill:#5f48a8,stroke:#463384,color:#ffffff
+  class pr,merge event
+  class ci,test,cd,tag job
+  class rc,release artifact
+  class dev,theirs environment

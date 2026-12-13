@@ -4,9 +4,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.io.PrintStream;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -18,11 +22,15 @@ class DataContractTest {
     private final ByteArrayOutputStream err = new ByteArrayOutputStream();
     private final DataContract tool = tool(false);
 
+    /// The folder the commands run in.
+    @TempDir static Path folder;
+
     private DataContract tool(boolean onATerminal) {
         return new DataContract(
                 new PrintStream(out, true, StandardCharsets.UTF_8),
                 new PrintStream(err, true, StandardCharsets.UTF_8),
-                onATerminal);
+                onATerminal,
+                folder);
     }
 
     @Test
@@ -85,11 +93,36 @@ class DataContractTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"--version", "version"})
-    void versionPrintsTheNameAndTheVersionOfTheBuild(String spelling) {
+    void versionPrintsTheNameTheVersionAndTheCommitOfTheBuild(String spelling) {
         int code = tool.run(spelling);
 
         assertEquals(DataContract.OK, code);
-        assertTrue(printed(out).matches("docsie \\d+\\.\\d+\\.\\d+(-SNAPSHOT)?\\R"), printed(out));
+        String version = "\\d+\\.\\d+\\.\\d+(-SNAPSHOT)?";
+        String commit = "([0-9a-f]{40}|unknown)";
+        assertTrue(printed(out).matches("docsie " + version + " " + commit + "\\R"), printed(out));
+    }
+
+    @Test
+    void wrapperWritesTheScriptThatRunsAndThePropertiesThatNameTheVersion() throws IOException {
+        int code = tool.run("wrapper");
+
+        assertEquals(DataContract.OK, code);
+        assertEquals("docsiew\ndocsiew.properties\n", printed(out));
+        assertTrue(Files.isExecutable(folder.resolve("docsiew")));
+        assertTrue(
+                Files.readString(folder.resolve("docsiew.properties"))
+                        .contains("\nversion=" + DataContract.version() + "\n"));
+        assertEquals("", printed(err));
+    }
+
+    @Test
+    void wrapperTakesNoArgument() {
+        int code = tool.run("wrapper", "here");
+
+        assertEquals(DataContract.UNKNOWN, code);
+        assertTrue(printed(err).startsWith("docsie: wrapper takes no argument"), printed(err));
+        assertTrue(printed(err).contains(Command.WRAPPER.usage()), printed(err));
+        assertEquals("", printed(out));
     }
 
     @ParameterizedTest
@@ -120,7 +153,7 @@ class DataContractTest {
     }
 
     @ParameterizedTest
-    @EnumSource(Command.class)
+    @EnumSource(value = Command.class, mode = EnumSource.Mode.EXCLUDE, names = "WRAPPER")
     void aCommandThatIsNotBuiltYetSaysSoAndEndsRed(Command command) {
         int code = tool.run(command.words.split(" "));
 
