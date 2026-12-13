@@ -55,10 +55,11 @@ make install      for who builds the hub: docsie from this checkout, under ~/.lo
 `make` lists the targets. `make check` is what the pipeline runs: the formatting, the compile with every warning
 an error, and the unit tests.
 
-The pipeline is `cicd.yaml`. Its job `ci` is the check `main` requires of a pull request: `make check`, then
-`make jar`, the one jar, `make jar-check` on that file, and the file delivered with its SHA-256. A merge to
-`main` is a release: `ci` builds the jar at the version it is released as, and the job `release` takes that
-file, checks its SHA-256, tags the version, and puts the same file on the release. It builds nothing.
+The pipeline is `cicd.yaml`, and it runs on a pull request, and again on the merge to `main`. Its job `ci` runs
+`make check`, then `make jar`, the one jar, `make jar-check` on that file, and delivers the file with its
+SHA-256. Its job `cd` takes that file from the run, checks its SHA-256, and runs it as a download is run: it
+builds nothing. `main` requires both of a pull request. The merge is a release: `ci` builds the jar at the
+version it is released as, and the job `tag` tags the version and puts the file `cd` checked on the release.
 
 ## The site
 

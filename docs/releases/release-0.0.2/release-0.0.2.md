@@ -9,6 +9,7 @@ What is parked here, and the backlog handed over, wait for [release 0.0.1](../re
 | Feature | Issue | State | Examples agreed | Spec signed | Spec green | Map |
 |---------|-------|-------|-----------------|-------------|------------|-----|
 | The documentation of the hub is a site, generated from its docs | | Parked | | | | |
+| A part is held against the blueprint of a service by a check | | Parked | | | | |
 
 ## The backlog handed over, 2026-12-12
 
@@ -47,3 +48,7 @@ Two tasks touch both repositories and stay in the plan of `data-contracts-poc`, 
 - The documentation of the hub is a site, generated from its docs. Parked 2026-12-12. The site of 0.0.1 is one
   page, `site/index.html`, and the decks. What generates the documentation is open: Nuxt Content with Nuxt UI
   is what was looked at, and is an external that gets its security review before it is proposed.
+- A part is held against [ADR001](../../adr/adr001-service-blueprint.md) by a check. Parked 2026-12-13. A target
+  `blueprint-check URL=<part>` asks a running part its routes, the codes, the headers, and what `/info` says,
+  with what the machine has; a linter of the OpenAPI document with rules of ours is an external, and gets its
+  security review before it is proposed.

@@ -8,6 +8,26 @@
   empty string, not an error.
 - `gradle/actions/setup-gradle` with `add-job-summary: never`, so the summary carries our own tables only.
 
+## The pipeline runs on a pull request
+
+themathmagician's rule, 2026-12-13: pipelines run on a pull request, period. A workflow is never invented: its
+shape is read in `data-contracts-poc`, `.github/workflows/cicd.yaml`, and in `theslope`,
+`.github/workflows/cicd.yml`, before a line is written, and what differs from them is said with its reason.
+
+- One workflow, `cicd`, on `pull_request` to `main`, on `push` to `main`, and on `workflow_dispatch` with the
+  input `version`. Every job that builds, tests, or delivers runs on the pull request. No job waits for a hand,
+  and no stage is only started by one.
+- The jobs, in the order of `data-contracts-poc`: `ci` builds, tests, and delivers; the jobs that play on what
+  `ci` delivered need it; `cd` needs them all and takes what was delivered; `tag` needs `cd`.
+- What differs between a pull request and the merge is one condition, `github.event_name != 'pull_request'`: off a
+  pull request the build of `ci` is the release's, under the version to release, and `tag` runs. Nothing else
+  is conditional.
+- The merge to `main` is the release: it tags the next patch by itself. `workflow_dispatch` is for a minor or a
+  major version, see Releases; it is not a way to hold a release back.
+- A job takes what `ci` delivered through a make target, `make <what>-fetch RUN=${{ github.run_id }}`, which is
+  `gh run download`; the same target takes it on a machine.
+- The required checks are the jobs a pull request runs, by their names, in `.github/branch-protection.json`.
+
 ## CI and CD
 
 The rules are the map's, `docs/releases/release-0.0.1/discovery.md`: the pipeline tests the artifact it publishes,
@@ -36,8 +56,8 @@ them.
 - An input, an output of a step, and anything a person typed reach a `run:` through `env`, as `"$NAME"`, never as
   `${{ ... }}` inside the script: the script is then the same text on every run.
 - A version that comes in is held against its form before it is used.
-- CD takes what CI delivered with `gh run download "$GITHUB_RUN_ID"`, which needs `actions: read`, and checks
-  the file against the SHA-256 CI wrote beside it.
+- A job that takes what `ci` delivered needs `actions: read`, and checks the file against the SHA-256 `ci` wrote
+  beside it.
 - A job has a `timeout-minutes`.
 - After a publish, the published thing is asked what it is, and the answer is held against the version of the
   run: `theslope` does it with a smoke test on the deployed address.

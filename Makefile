@@ -26,11 +26,13 @@ POC ?= ../data-contracts-poc
 ARCHIE ?= archie
 # where make install puts the command line: PREFIX/lib/docsie, and its launcher linked as PREFIX/bin/docsie
 PREFIX ?= $(HOME)/.local
+# gh without a pager, so what a target prints reaches the shell
+GH := GH_PAGER= gh
 # owner/name of the repository on GitHub, read from the remote origin
 GITHUB_REPO = $(eval GITHUB_REPO := $(shell git remote -v 2>/dev/null | awk '/^origin.*\(fetch\)/ { print $$2 }' | sed -E 's|.*github.com[:/]||; s|\.git$$||'))$(GITHUB_REPO)
 
 .DEFAULT_GOAL := help
-.PHONY: help check build test format clean version install run uninstall jar jar-check next-version git-tag-local git-tag gh-release release-files release-files-check gh-release-jar carve meet-docsie pages-index pages-build pages-publish pages-init gh-init gh-settings gh-main-protection
+.PHONY: help check build test format clean version install run uninstall jar jar-check next-version git-tag-local git-tag gh-release release-files release-files-fetch release-files-check gh-release-jar carve meet-docsie pages-index pages-build pages-publish pages-init gh-init gh-settings gh-main-protection gh-check gh-settings-check gh-main-protection-check
 
 # sections are the ##@ lines, targets the ## comments
 help:      ## this list, with the logo
@@ -113,8 +115,13 @@ release-files:   ## the files of a release, under build/release: the jar that ma
 	@rm -rf build/release && mkdir -p build/release && cp $(JAR) build/release/$(CLI)-$(VERSION).jar && cp $(JAR) build/release/$(CLI).jar
 	@cd build/release && shasum -a 256 $(CLI)-$(VERSION).jar > $(CLI)-$(VERSION).jar.sha256 && cat $(CLI)-$(VERSION).jar.sha256
 
-release-files-check:   ## the files under build/release are the release v<RELEASE>: the jar has the SHA-256 written beside it, and docsie.jar is the same file
-	@cd build/release && shasum -a 256 -c $(CLI)-$(RELEASE).jar.sha256 && cmp $(CLI)-$(RELEASE).jar $(CLI).jar
+release-files-fetch:   ## the files of a release a run of the workflow cicd delivered, into build/release: RUN=<the run's id>
+	@test -n "$(RUN)" || { echo "name the run: make release-files-fetch RUN=<the run's id>"; exit 1; }
+	@rm -rf build/release && gh run download $(RUN) --repo $(GITHUB_REPO) --name release --dir build/release
+
+release-files-check:   ## the files under build/release hold together: the jar has the SHA-256 written beside it, docsie.jar is the same file, and java -jar runs it, as a download is run
+	@cd build/release && shasum -a 256 -c $(CLI)-*.jar.sha256 && cmp $(CLI)-*.jar $(CLI).jar
+	@java -jar build/release/$(CLI).jar --version
 
 gh-release-jar: release-files-check   ## put the files under build/release on the release v<RELEASE>, after their check; a file that is there is put again
 	@gh release upload v$(RELEASE) build/release/$(CLI)-$(RELEASE).jar build/release/$(CLI)-$(RELEASE).jar.sha256 build/release/$(CLI).jar --clobber
@@ -160,11 +167,21 @@ pages-publish: pages-build   ## publish SITE as the content of the branch gh-pag
 #   gh repo create Mathmagicians/data-contract-hub --public --source=. --remote=origin
 gh-init: gh-settings gh-main-protection pages-init   ## the settings of the repository on GitHub, the protection of main, and GitHub Pages on the branch gh-pages, after the first push; run again, it applies them again
 
-gh-settings:   ## apply .github/repository.json to the repository on GitHub: how a pull request merges, what the repository offers
-	@gh api --method PATCH repos/$(GITHUB_REPO) --input .github/repository.json --jq .full_name
+gh-settings:   ## apply .github/repository.json to the repository on GitHub: how a pull request merges, what the repository offers; then print them as GitHub holds them
+	@$(GH) api --silent --method PATCH repos/$(GITHUB_REPO) --input .github/repository.json
+	@$(MAKE) --no-print-directory gh-settings-check
 
-gh-main-protection:   ## apply .github/branch-protection.json to main; main is on GitHub, after the first push
-	@gh api --method PUT repos/$(GITHUB_REPO)/branches/main/protection --input .github/branch-protection.json --jq .url
+gh-main-protection:   ## apply .github/branch-protection.json to main; main is on GitHub, after the first push; then print the protection as GitHub holds it
+	@$(GH) api --silent --method PUT repos/$(GITHUB_REPO)/branches/main/protection --input .github/branch-protection.json
+	@$(MAKE) --no-print-directory gh-main-protection-check
+
+gh-check: gh-settings-check gh-main-protection-check   ## the settings and the protection of main as GitHub holds them, a line each; nothing is changed
+
+gh-settings-check:   ## the settings of the repository as GitHub holds them, a line each
+	@$(GH) api repos/$(GITHUB_REPO) --jq '"$(GITHUB_REPO), \(.visibility)", "  description: \(.description)", "  homepage: \(.homepage)", "  wiki: \(.has_wiki)", "  projects: \(.has_projects)", "  squash merge: \(.allow_squash_merge)", "  merge commit: \(.allow_merge_commit)", "  rebase merge: \(.allow_rebase_merge)", "  auto merge: \(.allow_auto_merge)", "  delete branch on merge: \(.delete_branch_on_merge)"'
+
+gh-main-protection-check:   ## the protection of main as GitHub holds it, a line each; red when main is not protected
+	@$(GH) api repos/$(GITHUB_REPO)/branches/main/protection --jq '"main is protected", "  required checks: \(.required_status_checks.contexts | join(", "))", "  branch up to date before merge: \(.required_status_checks.strict)", "  admins included: \(.enforce_admins.enabled)", "  approving reviews: \(.required_pull_request_reviews.required_approving_review_count)", "  linear history: \(.required_linear_history.enabled)", "  force push: \(.allow_force_pushes.enabled)", "  deletions: \(.allow_deletions.enabled)"'
 
 # Pages serves a branch that is there: where origin has no gh-pages, an empty commit starts it, made without a
 # checkout, and make pages-publish puts the site on top

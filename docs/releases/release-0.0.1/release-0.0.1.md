@@ -68,7 +68,7 @@ Nothing here reads the working tree of `data-contracts-poc` for more than facts,
 | The hub stands alone | `data-contract-hub` | the maps of this release, agreed rule by rule |
 | | | written 2026-12-12: the README, what the hub is, where to see more, the command line, the build, the plan; its parts by their names follow as they move in |
 | | | the layout of the build: one Gradle build with a project per library and the service, the editor beside it, one `Makefile` with `check`, `up`, `down` |
-| | | written 2026-12-13, not yet run: the pipeline, `cicd.yaml`, its job `ci` running `make check`, `make jar`, and `make jar-check`, `ci` required on `main`, and its job `release`, which takes the files `ci` delivered and puts them on the release, building nothing; the targets `jar-check`, `release-files`, `release-files-check`, `next-version`, `git-tag-local`, `git-tag`, `gh-release`, `gh-release-jar` |
+| | | `ci` and `cd` green on the pull request 2026-12-13, `tag` not yet run: the pipeline, `cicd.yaml`, its job `ci` running `make check`, `make jar`, and `make jar-check`, its job `cd`, which takes the files `ci` delivered and checks them, building nothing, both on a pull request and required on `main`, and its job `tag`, which on the merge puts them on the release, in the shape of the pipeline of `data-contracts-poc`; the targets `jar-check`, `release-files`, `release-files-fetch`, `release-files-check`, `next-version`, `git-tag-local`, `git-tag`, `gh-release`, `gh-release-jar` |
 | | | the invented example: what replaces each name of the company in `examples/`, written as a table of the map |
 | | | the licences of the libraries the SDK is built on, read, question 6 |
 | | | the yardstick: the tests of the reader, the SDK, and the artifacts, run in `data-contracts-poc`, their counts kept outside the repository |
@@ -128,8 +128,6 @@ leaves the list, and the next entry takes the next number.
 
 What waits for a decision, a line each, with what is recommended after the arrow:
 
-- O2 The brief at the root, `carve-out-data-contract-hub.md`, is public with the seed: it describes the folders
-  of `data-contracts-poc`, and its links lead nowhere here → removed in the next pull request
 - O3 The map's questions 12 and 13, example values in a contract → yes to both
 - O4 The map's questions 18 to 21, sign-in, the pull request, `docsie register`, a route that validates → yes to each
 - O10 A runner has no `archie` to take → the workflow `pages-publish` stays started by hand
@@ -156,19 +154,16 @@ What waits for a decision, a line each, with what is recommended after the arrow
 - O28 The deploy to AKS by Argo CD is release 0.0.3, its plan and its map written 2026-12-13, with six
   questions → a Helm chart under `deploy/`, the images and the chart public in the registry of GitHub; the
   other four are themathmagician's
-- O32 Every merge to `main` is a release, as `archie` has it: the pull request of M9 releases `docsie` 0.0.1,
-  her help, `hello`, and `wrapper`, while the plan calls the cut release 0.0.1 → release early, so `Get Docsie`
-  works; the version of the tool and the name of a plan go their own ways
-- O29 How a part is held against ADR001: a target `blueprint-check URL=<part>` that asks the running artifact
-  its routes, or a linter of the OpenAPI document with rules of ours → the target first, it needs nothing new;
-  the linter is an external, reviewed when it is wanted
+- O33 ADR002, workflows send a release candidate through stages, is a draft → themathmagician's to review and
+  decide: a pull request deploys its candidate to DEV, as `theslope` does, and the scores are a first guess
 
 What themathmagician runs or does, a line each:
 
-- M13 `git rm --cached carve-out-data-contract-hub.md`, before the commit of M9: the brief at the root leaves
-  the tree with the pull request, O2, stays on the machine, ignored, and stays in the history of the seed
-- M19 `make gh-main-protection`, after the pull request of M9 has run `ci` once: `main` requires the check `ci`
-- M9 a commit on the branch `data-contract-sdk` and its pull request, with what changed since the seed; `main`
-  takes a pull request only
+- M20 after the first release, the one line of the README's "How to get docsie", in this folder: the hub has
+  its own `./docsiew`, to commit
+- M19 `make gh-main-protection`: it prints the protection as GitHub holds it, and the required checks read
+  `ci, cd`
+- M24 `archie diagrams generate`, again: the picture of ADR002 in its colours, to look at on a light page and on
+  a dark one
 - M7 `make carve COMMIT=<commit>`, at the merge commit of `data-contracts-poc`, when its session has named it:
   the parts are in the working tree, and the files that still name the old repository are listed

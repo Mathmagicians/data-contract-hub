@@ -196,38 +196,20 @@ release and the commit, and its OpenAPI document served in one way. The blueprin
 - A part that moves in without one of the three gets it as it lands: the service has its OpenAPI document and
   neither health nor info, the editor has none of the three
 
-### Rule: The pipeline tests the artifact it publishes
+### Rule: The pipeline of the hub follows ADR002
 
-Decided 2026-12-13, themathmagician: what is published is what was tested, never built again.
+Decided 2026-12-13, themathmagician: "you should test the build artifact you publish, not rebuilt!", "should
+never accept a failing pipeline", "pipeline should run all tests", "pipelines run on pr period". The decision is
+[ADR002](../../adr/adr002-workflows-send-a-release-candidate-through-stages.md): a workflow builds a release
+candidate once, on a pull request, and sends it through its stages. What it means for this release:
 
-- An image, a library, and the download of the command line are each built once in a run of the pipeline
-- The tests play on that artifact: the features on the image, by its digest, the tests of a part that takes a
-  library on the jar that was built, the check of the download on the archive
-- What is published is the same bytes: the image by the digest the tests ran on, under the version as a second
-  name, the jar and the archive as the run built them
-- A job that builds from source after the tests, to publish, is a finding
-
-### Rule: CI delivers the artifact, CD uses it
-
-Decided 2026-12-13, themathmagician: the pipelines that come with the parts have defects, and are fixed to this
-as they land.
-
-- CI tests on the unit level, builds the artifact, and delivers it: the image to the registry as a candidate
-  named by its commit, the jar and the archive of the command line as the artifacts of the run
-- CD takes what CI delivered, and builds nothing: the features play on the candidate, and what passes is
-  published, deployed, or released as the same bytes
-- A red CI delivers nothing, and CD starts on a green CI only
-- A step of CD that compiles, packs, or builds an image is a finding
-
-### Rule: Every test runs in a job that fails its run
-
-Decided 2026-12-13, themathmagician: a failing pipeline is never accepted, and the pipeline runs all tests.
-
-- Every test of the hub runs in a job of the pipeline: the lint, the unit tests of each part, the features of
-  the editor, the scenarios of the catalog, and `make check` on `examples/`
-- A job that tests fails its run when a test fails: no job continues on an error
-- Every job that tests is a required check on `main`, `.github/branch-protection.json`
-- A test that runs in no job, or only after the merge, is a finding
+- The pipelines that come with the parts have defects, and are fixed to the decision as they land
+- Every test of the hub runs in a job of the pipeline, on a pull request: the lint, the unit tests of each
+  part, the features of the editor, the scenarios of the catalog, and `make check` on `examples/`
+- The candidates of this release are the jar of the command line, the image of the service, the image of the
+  editor, and the libraries
+- A test that runs in no job, or only after the merge, is a finding, and so is a job that builds from source
+  after the tests, to publish
 
 ### Rule: The hub serves the configuration of a repository it is pointed at
 
@@ -541,6 +523,26 @@ takes little time.
 - Nothing of the demo is in a part: no check of the gateway, no path of the gateway, no setting of Cloudflare.
   A part that would have to change for the demo is a finding, and the demo waits
 
+### Rule: DEV is the one environment the hub runs, and it is on Cloudflare
+
+Decided 2026-12-13, themathmagician: Cloudflare is DEV, and nothing more. DEV is the environment of
+[ADR002](../../adr/adr002-workflows-send-a-release-candidate-through-stages.md), and the demo is DEV.
+
+- DEV is `data-contract-hub.mathmagicians.dk`: the gateway, a Worker, and a container per part, on the account
+  of Mathmagicians
+- DEV is deployed by the pipeline, the job `cd`, with `wrangler`: a pull request deploys its candidate, the
+  merge the release. No one deploys DEV from a machine but to try the deploy itself
+- After the deploy the pipeline asks `/info` of the gateway and of each part, and holds the commit against the
+  candidate's
+- DEV serves `examples/` and nothing else: no contract of a company, no schema of a company
+- DEV promises nothing: it sleeps, it is replaced by the next pull request, and what a person does there is gone
+  with the next deploy
+- Cloudflare is no place for another environment of the hub. A TEST or a PROD is of who installs the hub, on a
+  platform of their own, [release 0.0.3](../release-0.0.3/discovery.md)
+- The token the deploy uses, `CLOUDFLARE_API_TOKEN`, is a secret of the GitHub environment `DEV`, and of no
+  other job than `cd`
+
+### Rule: The demo opens with a GitHub login, for who is invited, and what it costs has a ceiling
 
 Decided 2026-12-12: the demo is not open to anyone, so that nothing runs up the account. Decided 2026-12-13: a
 person signs in with GitHub, in place of the magic link of the day before. The demo lives at

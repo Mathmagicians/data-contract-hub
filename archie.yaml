@@ -12,3 +12,7 @@ slidev:
 
 brief:
   enabled: true
+
+# the diagrams of docs/diagrams, drawn by archie diagrams generate into docs/generated/diagrams, to commit
+diagrams:
+  enabled: true

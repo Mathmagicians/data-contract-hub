@@ -30,6 +30,37 @@ names what changed, never paths to stage, never what is uncommitted, never a git
    holds for a diff they approved and for a table of changes they already saw. Findings outside the step are one
    line each, never silent fixes.
 
+## Working with themathmagician
+
+What a day of pairing taught, 2026-12-13. Each line is a correction themathmagician made.
+
+- Nothing is invented where a sibling has it. Before plumbing is written, a workflow, a release, a wrapper, a
+  layout of folders, the same thing is read in `data-contracts-poc`, `solution-architecture-tools`, and
+  `theslope`, and their shape is followed. What differs is said, with its reason.
+- A doubt is no go. "Do we get value from this right now?" is a question: it gets an answer and a
+  recommendation, and the plumbing stays as it is until themathmagician says to change it.
+- A rule of themathmagician's outranks a tidy idea: pipelines run on a pull request, the artifact that is
+  tested is the one that is published, a decision holds no plan. When an idea meets one of them, the rule wins,
+  and the idea is not built.
+- An addition is added. "An extra line for builders" leaves the slide for who uses the tool as it was; what is
+  there is replaced only when the words say replace.
+- Who the thing is for comes first. `docsie` is for a Data Steward and a tester, who want to get her and use
+  her; a way in that starts with a checkout and a build is for who builds the hub, and is said second.
+- Before a file is created, the folder is looked at: themathmagician, or a tool they ran, `archie adr add`, may
+  have made it already, in a format of its own. That file is filled; no second one is written beside it.
+- A file themathmagician changed on disk is the current state. It is read again before it is edited.
+- A decision record and the plan are two things: the record holds the architecture, the plan holds releases,
+  tasks, companies, and targets, and links to the record. `CLAUDE.md`, Architecture decisions.
+- A message says where a thing is. "`./docsiew` runs it" of a file under `build/` reads as a file in the
+  folder: a path that is not the working folder is written out.
+- A task for themathmagician is a command that shows something. Never what to commit, never a list of files,
+  never a script outside the repository.
+- A default of a tool we use stays, unless themathmagician picks another: the folders of `archie`, the port
+  aside. A setting of our own is one more thing to keep.
+- What a peer is asked is said in themathmagician's words, quoted, with what this session read beside them,
+  marked as its own.
+- When something was got wrong, it is said in one line, fixed, and written here or in memory. No defence.
+
 ## Plumbing done
 
 | Changed | Proven by |
@@ -95,6 +126,9 @@ plan, `docs/releases/release-<version>/release-<version>.md`; a reply repeats wh
 - Both lists are plain lines, never a table, in the plan and in a reply, and compact: a line holds what is worth
   themathmagician's attention and nothing else. `O5 The demo open, or a magic link per person → magic links`.
   `M6 make pages-publish: the site is served`. The reasoning behind an entry is in the map, not in the line.
+- An `M` is never "commit this": what to stage, commit, and push is themathmagician's to know, and a list of
+  files to commit is too low a level for a task. An `M` names the command that shows something, and what it
+  shows; where it needs what is uncommitted, it says "after the next push".
 - An `M` is run in this folder, and is a make target wherever one fits. A script, a file, or a path outside the
   repository is never a task: what it does moves into the repository first, behind a target.
 - An entry closes on themathmagician's word, or when the command has run and its output is seen. The reply that
